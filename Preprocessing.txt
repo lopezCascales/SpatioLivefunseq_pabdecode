@@ -1,0 +1,1691 @@
+### Preprocessing data 
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R1_001.fastq.gz | head -4
+
+@A00383:1078:HWM73DSXF:1:1101:3730:1000 1:N:0:GAGAATGG+TTGCTGCC
+GTGAACTCATGCTTCGAGAGGTTGCTTCGAGAAACTACAGGGACGTGGGGGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTATGGTTTGTTTGTGTGGGGGGGGGGGGGGGGGTGGGGGGGGGGGGGGGGGGAGACGGAAAGAGAGCAG
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFF,:,F,:,:FFFF:FFF:FFFFFFFFFFFF:F,:,,,,,,,:,,:,,,,,,::,,,,::,:F,::,::,,,,,,,,,:,,,,,,,,,,:,,,,,,,,,,,,,,,
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R1_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c
+
+256265983 151
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R2_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c
+
+256265983 151
+
+find ~ -name "SAindex" 
+2>/dev/null
+
+find ~ -type d -name "star_index*" 2>/dev/null
+
+/home/lopez_cascales/SOFTWARE/cellranger-7.1.0/external/cellranger_tiny_ref/star/SAindex
+/home/lopez_cascales/LabMembers/LARS/LVR035/STAR_hg38_mScarlet_EGFP/SAindex
+/home/lopez_cascales/.local/share/Trash/expunged/1232234118/refdata-gex-GRCh38-2024-A/star/SAindex
+
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R1_001.fastq.gz | head -8
+
+@A00383:1078:HWM73DSXF:1:1101:3730:1000 1:N:0:GAGAATGG+TTGCTGCC
+GTGAACTCATGCTTCGAGAGGTTGCTTCGAGAAACTACAGGGACGTGGGGGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTATGGTTTGTTTGTGTGGGGGGGGGGGGGGGGGTGGGGGGGGGGGGGGGGGGAGACGGAAAGAGAGCAG
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFF,:,F,:,:FFFF:FFF:FFFFFFFFFFFF:F,:,,,,,,,:,,:,,,,,,::,,,,::,:F,::,::,,,,,,,,,:,,,,,,,,,,:,,,,,,,,,,,,,,,
+@A00383:1078:HWM73DSXF:1:1101:3875:1000 1:N:0:GAGAATGG+TTGCTGCC
+AGATGTGGCATGGTTTGGTTCTCAGATGGTCAGGGACTACCTCATGGCTGAAAACAGGCACCCGTCCTTCAGTCTGCCGCATGAGATCTTCATCTCGGTCTGGAGACAACACCAGAGGAATGATGACCTGGTTACGGAACAGCGGTGTTTT
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFFFF
+
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R2_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c
+
+256265983 151
+
+
+echo "=== TA mRNA ==="
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R1_001.fastq.gz | awk 'END{print NR/4}' &
+
+=== TA mRNA ===
+[1] 1945125
+
+echo "=== TA1 mRNA ==="
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA1_PIP_mRNA_S7_R1_001.fastq.gz | awk 'END{print NR/4}' &
+=== TA1 mRNA ===
+[2] 1945160
+
+echo "=== TA2 mRNA ==="
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA2_PIP_mRNA_S9_R1_001.fastq.gz | awk 'END{print NR/4}' &
+
+=== TA2 mRNA ===
+[3] 1945169
+
+
+DATA=/run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712
+OUTDIR=~/LABMEMBERS/TOBA/chien_260712/fastqc
+mkdir -p $OUTDIR
+
+ fastqc \
+ 
+  ${DATA}/TA_PIP_mRNA_S6_R1_001.fastq.gz \
+  ${DATA}/TA_PIP_mRNA_S6_R2_001.fastq.gz \
+  ${DATA}/TA1_PIP_mRNA_S7_R1_001.fastq.gz \
+  ${DATA}/TA1_PIP_mRNA_S7_R2_001.fastq.gz \
+  ${DATA}/TA2_PIP_mRNA_S9_R1_001.fastq.gz \
+  ${DATA}/TA2_PIP_mRNA_S9_R2_001.fastq.gz \
+  -o $OUTDIR \
+  -t 6 \
+  --noextract
+
+Started analysis of TA_PIP_mRNA_S6_R1_001.fastq.gz
+Started analysis of TA_PIP_mRNA_S6_R2_001.fastq.gz
+Started analysis of TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Started analysis of TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Started analysis of TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Started analysis of TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 5% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 5% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 5% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 10% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 5% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 5% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 10% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 15% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 15% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 10% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 5% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 20% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 10% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 10% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 20% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 25% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 15% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 25% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 30% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 15% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 15% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 30% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 35% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 20% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 10% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 40% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 35% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 20% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 25% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 20% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 45% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 40% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 30% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 25% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 35% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 50% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 45% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 40% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 55% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 45% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 30% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 25% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 50% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 50% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 60% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 15% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 55% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 55% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 60% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 65% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 35% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 65% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 30% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 60% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 70% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+131804607
+Approx 70% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+114505523
+Approx 75% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 40% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 65% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 75% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 80% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 45% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 35% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 20% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 85% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 80% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 70% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 90% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 50% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 85% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 95% complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 75% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 55% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Analysis complete for TA2_PIP_mRNA_S9_R1_001.fastq.gz
+Approx 40% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 90% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 80% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 60% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 25% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 95% complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 65% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 85% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Analysis complete for TA1_PIP_mRNA_S7_R2_001.fastq.gz
+Approx 45% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 70% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 90% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 75% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 30% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 95% complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 50% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 80% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Analysis complete for TA2_PIP_mRNA_S9_R2_001.fastq.gz
+Approx 85% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 35% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 90% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 55% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 95% complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+256265983
+Analysis complete for TA1_PIP_mRNA_S7_R1_001.fastq.gz
+Approx 40% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 60% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 45% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 65% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 50% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 70% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 55% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 75% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 60% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 80% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 65% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 85% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 70% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 90% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 75% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 95% complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 80% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Analysis complete for TA_PIP_mRNA_S6_R2_001.fastq.gz
+Approx 85% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 90% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Approx 95% complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+Analysis complete for TA_PIP_mRNA_S6_R1_001.fastq.gz
+[1]   Done                   
+
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA_PIP_mRNA_S6_R1_001.fastq.gz | awk 'END{print NR/4}'
+[2]-  Done                   
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA1_PIP_mRNA_S7_R1_001.fastq.gz | awk 'END{print NR/4}'
+[3]+  Done                   
+
+zcat /run/user/1000/gvfs/smb-share:server=smb01.isi01-rx.erasmusmc.nl,share=chien_data/Lab/Data_and_Analysis/1_RAWDATA/scPIPseq_rawdata/chien_260712/TA2_PIP_mRNA_S9_R1_001.fastq.gz | awk 'END{print NR/4}'
+
+zcat ${DATA}/TA_PIP_PAB_S1_R2_001.fastq.gz | head -8
+
+@A00383:1078:HWM73DSXF:1:1101:17002:1000 2:N:0:CCGCGGTT
+ACCTTAGTAATGATAGGTATACTGTTTATTATAGGCAGGCCATCCATGATTGGCTCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAAAAATTTTTTGGGGGGAAAGTTAAAAAAGTAAACGTGAAATATAGGTTG
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFF,,,,,,:F,FFF::,,,,,,F,,,,,,,::F::,,,F:,:,,,,,,,,,:F,,:
+@A00383:1078:HWM73DSXF:1:1101:21106:1000 2:N:0:CCGCGGTT
+TTGCCTAATCTGTTTCTTTTTCCTTTTCCCCTAGTTCTTACAGGTTTCGTTGTGTTTTTTAATCTAATAAAATAGAAAGATCCCTTCAAAAAAAAAAAAAAAAAAAGAGTATAACCCTGATCGTAGGAATTTATAAATATTAACGTTAAGA
++
+:FFFFFFFFFFFFF:FFF:FFF:FFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFFFFFFFF:FFFFFFFFFFFFFF,::,FFFFFFFFFFFFFFFFFFFFFF,,:::,:FF,F:,,,,,,,,:::,:,,F,:F,,,,,:F,,:,,,,,
+
+
+##################################################################################################
+
+| Genome | type | Annotation |
+| :--- | :---: | ---: |
+| hg38 linear v5 hashtable| human  | gencode v44 |
+| hg19 linear v5 hashtable| human  | gencode v19 |
+| mm10 | mouse  | GENCODE vM25 |
+| GRCm39 | mouse   | GENCODE vM30 |
+
+#########################################################################################################
+
+### Descarga desde el repo oficial de pipseeker
+
+wget https://github.com/fluent-biosciences/pipseeker/raw/main/barcodes/v3/whitelist_1.txt -O tier1.txt
+
+wget https://github.com/fluent-biosciences/pipseeker/raw/main/barcodes/v3/whitelist_2.txt -O tier2.txt
+
+wget https://github.com/fluent-biosciences/pipseeker/raw/main/barcodes/v3/whitelist_3.txt -O tier3.txt
+
+wget https://github.com/fluent-biosciences/pipseeker/raw/main/barcodes/v3/whitelist_4.txt -O tier4.txt
+
+### Verificar que se descargaron bien
+
+wc -l tier*.txt
+
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc1.tsv -O tier1.txt
+
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc2.tsv -O tier2.txt
+
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc3.tsv -O tier3.txt
+
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc4.tsv -O tier4.txt
+
+### Verificar
+
+wc -l tier*.txt
+
+96 tier1.txt,
+96 tier2.txt,
+96 tier3.txt,
+96 tier4.txt,
+384 total
+
+wget https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.fa.gz
+
+gunzip hg19.fa.gz
+
+#########################################################################################################
+##################################################################################################
+## Index Genome mouse and human
+
+/usr/lib/rna-star/bin/STAR-avx2 --runMode genomeGenerate --genomeDir /home/lopez_cascales/LABMEMBERS/TOBA/star_index_hg38_mm10 --genomeFastaFiles /home/lopez_cascales/LABMEMBERS/TOBA/genome_hg38_mm10_barnyard.fa --sjdbGTFfile /home/lopez_cascales/LABMEMBERS/TOBA/gencode_hg38_mm10_barnyard.gtf --runThreadN 64 --genomeSAindexNbases 14
+
+STAR version: 2.7.10a   compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Jul 27 11:10:07 ..... started STAR run
+Jul 27 11:10:07 ... starting to generate Genome files
+Jul 27 11:11:12 ..... processing annotations GTF
+Jul 27 11:11:33 ... starting to sort Suffix Array. This may take a long time...
+Jul 27 11:11:54 ... sorting Suffix Array chunks and saving them to disk...
+Jul 27 16:58:02 ... loading chunks from disk, packing SA...
+Jul 27 17:00:45 ... finished generating suffix array
+Jul 27 17:00:45 ... generating Suffix Array index
+Jul 27 17:04:32 ... completed Suffix Array index
+Jul 27 17:04:33 ..... inserting junctions into the genome indices
+Jul 27 17:19:56 ... writing Genome to disk ...
+Jul 27 17:20:00 ... writing Suffix Array to disk ...
+Jul 27 17:20:41 ... writing SAindex to disk
+Jul 27 17:20:46 ..... finished successfully
+^Z[1]   Done                    nohup STAR --runMode genomeGenerate --genomeDir ~/LABMEMBERS/TOBA/star_index_hg38_mm10 --genomeFastaFiles ~/LABMEMBERS/TOBA/genome_hg38_mm10_barnyard.fa --sjdbGTFfile ~/LABMEMBERS/TOBA/gencode_hg38_mm10_barnyard.gtf --runThreadN 64 --genomeSAindexNbases 14 > ~/LABMEMBERS/TOBA/star_index_hg38_mm10/build.log 2>&1
+
+
+##################################################################################################
+
+## Mapping
+mkdir -p /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6
+
+ulimit -n 65536
+
+nohup STAR --soloType CB_UMI_Complex \
+  --readFilesIn ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_mRNA_S6_R2_001.fastq.gz \
+               ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_mRNA_S6_R1_001.fastq.gz \
+  --readFilesCommand zcat \
+  --genomeDir ~/LABMEMBERS/TOBA/star_index_hg38_mm10 \
+  --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 \
+  --soloUMIposition 0_39_0_41 \
+  --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt \
+                   ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt \
+  --soloCBmatchWLtype Exact \
+  --soloFeatures Gene \
+  --outSAMtype BAM SortedByCoordinate \
+  --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM \
+  --runThreadN 32 \
+  --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/ \
+  > /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/run.log 2>&1 &
+
+echo "PID: $!"
+tail -f /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/run.log
+
+	/usr/lib/rna-star/bin/STAR-avx2 --soloType CB_UMI_Complex --readFilesIn /home/lopez_cascales/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_mRNA_S6_R2_001.fastq.gz /home/lopez_cascales/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_mRNA_S6_R1_001.fastq.gz --readFilesCommand zcat --genomeDir /home/lopez_cascales/LABMEMBERS/TOBA/star_index_hg38_mm10 --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 --soloUMIposition 0_39_0_41 --soloCBwhitelist /home/lopez_cascales/LABMEMBERS/TOBA/tier1.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier2.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier3.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier4.txt --soloCBmatchWLtype Exact --soloFeatures Gene --outSAMtype BAM SortedByCoordinate --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM --runThreadN 32 --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/
+	STAR version: 2.7.10a   compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Jul 29 11:39:17 ..... started STAR run
+Jul 29 11:39:29 ..... loading genome
+Jul 29 11:40:27 ..... started mapping
+Jul 29 11:54:12 ..... finished mapping
+Jul 29 11:54:18 ..... started Solo counting
+Jul 29 11:54:58 ..... finished Solo counting
+Jul 29 11:54:58 ..... started sorting BAM
+Jul 29 12:24:06 ..... finished successfully
+
+                                 Started job on |	Jul 29 14:49:33
+                             Started mapping on |	Jul 29 14:50:43
+                                    Finished on |	Jul 29 15:09:25
+       Mapping speed, Million of reads per hour |	367.40
+
+                          Number of input reads |	114505523
+                      Average input read length |	151
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	72316161
+                        Uniquely mapped reads % |	63.16%
+                          Average mapped length |	131.94
+                       Number of splices: Total |	27309788
+            Number of splices: Annotated (sjdb) |	26910683
+                       Number of splices: GT/AG |	26965350
+                       Number of splices: GC/AG |	141949
+                       Number of splices: AT/AC |	5897
+               Number of splices: Non-canonical |	196592
+                      Mismatch rate per base, % |	0.53%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.75
+                        Insertion rate per base |	0.02%
+                       Insertion average length |	1.60
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	9622897
+             % of reads mapped to multiple loci |	8.40%
+        Number of reads mapped to too many loci |	244930
+             % of reads mapped to too many loci |	0.21%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	32293142
+                 % of reads unmapped: too short |	28.20%
+                Number of reads unmapped: other |	28393
+                     % of reads unmapped: other |	0.02%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+
+Number of Reads	256265983
+Reads With Valid Barcodes	0.142356
+Sequencing Saturation	0.692106
+Q30 Bases in CB+UMI	0.594187
+Q30 Bases in RNA read	0.87075
+Reads Mapped to Genome: Unique+Multiple	0.726937
+Reads Mapped to Genome: Unique	0.646767
+Reads Mapped to Gene: Unique+Multiple Gene	0.0789835
+Reads Mapped to Gene: Unique Gene	0.0789835
+Estimated Number of Cells	272
+Unique Reads in Cells Mapped to Gene	15419350
+Fraction of Unique Reads in Cells	0.761796
+Mean Reads per Cell	56688
+Median Reads per Cell	48576
+UMIs in Cells	2981402
+Mean UMI per Cell	10961
+Median UMI per Cell	11940
+Mean Gene per Cell	5969
+Median Gene per Cell	6607
+Total Gene Detected	33988
+
+                                        noUnmapped        9383184
+                                       noNoFeature        5191221
+                                      MultiFeature        1665845
+                       subMultiFeatureMultiGenomic        1029351
+                                noTooManyWLmatches              0
+                              noMMtoWLwithoutExact              0
+                                        yesWLmatch       20240789
+                                yessubWLmatchExact       20240789
+                       yessubWLmatch_UniqueFeature       20240789
+                                   yesCellBarcodes          61429
+                                           yesUMIs        6232018
+
+<img width="369" height="341" alt="image" src="https://github.com/user-attachments/assets/e4c9606c-c061-4b5b-ada3-e58a27f08ec2" />
+
+
+###=================================================================###
+
+TA1_PIP_mRNA_S7_R2_001.fastq.gz
+
+
+mkdir -p /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7
+
+ulimit -n 65536
+
+nohup STAR --soloType CB_UMI_Complex \
+  --readFilesIn ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA1_PIP_mRNA_S7_R2_001.fastq.gz \
+               ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA1_PIP_mRNA_S7_R1_001.fastq.gz \
+  --readFilesCommand zcat \
+  --genomeDir ~/LABMEMBERS/TOBA/star_index_hg38_mm10 \
+  --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 \
+  --soloUMIposition 0_39_0_41 \
+  --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt \
+                   ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt \
+  --soloCBmatchWLtype Exact \
+  --soloFeatures Gene \
+  --outSAMtype BAM SortedByCoordinate \
+  --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM \
+  --runThreadN 32 \
+  --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/ \
+  > /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/run.log 2>&1 &
+
+echo "PID: $!"
+tail -f /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/run.log
+	/usr/lib/rna-star/bin/STAR-avx2 --soloType CB_UMI_Complex --readFilesIn /home/lopez_cascales/LABMEMBERS/TOBA/chien_260712/fastqs/TA1_PIP_mRNA_S7_R2_001.fastq.gz /home/lopez_cascales/LABMEMBERS/TOBA/chien_260712/fastqs/TA1_PIP_mRNA_S7_R1_001.fastq.gz --readFilesCommand zcat --genomeDir /home/lopez_cascales/LABMEMBERS/TOBA/star_index_hg38_mm10 --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 --soloUMIposition 0_39_0_41 --soloCBwhitelist /home/lopez_cascales/LABMEMBERS/TOBA/tier1.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier2.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier3.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier4.txt --soloCBmatchWLtype Exact --soloFeatures Gene --outSAMtype BAM SortedByCoordinate --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM --runThreadN 32 --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/
+	STAR version: 2.7.10a   compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Jul 29 14:49:33 ..... started STAR run
+Jul 29 14:49:45 ..... loading genome
+Jul 29 14:50:43 ..... started mapping
+Jul 29 14:56:44 ..... finished mapping
+Jul 29 14:56:49 ..... started Solo counting
+Jul 29 14:57:12 ..... finished Solo counting
+Jul 29 14:57:12 ..... started sorting BAM
+Jul 29 15:09:25 ..... finished successfully
+
+
+                                 Started job on |	Jul 29 14:49:33
+                             Started mapping on |	Jul 29 14:50:43
+                                    Finished on |	Jul 29 15:09:25
+       Mapping speed, Million of reads per hour |	367.40
+
+                          Number of input reads |	114505523
+                      Average input read length |	151
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	72316161
+                        Uniquely mapped reads % |	63.16%
+                          Average mapped length |	131.94
+                       Number of splices: Total |	27309788
+            Number of splices: Annotated (sjdb) |	26910683
+                       Number of splices: GT/AG |	26965350
+                       Number of splices: GC/AG |	141949
+                       Number of splices: AT/AC |	5897
+               Number of splices: Non-canonical |	196592
+                      Mismatch rate per base, % |	0.53%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.75
+                        Insertion rate per base |	0.02%
+                       Insertion average length |	1.60
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	9622897
+             % of reads mapped to multiple loci |	8.40%
+        Number of reads mapped to too many loci |	244930
+             % of reads mapped to too many loci |	0.21%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	32293142
+                 % of reads unmapped: too short |	28.20%
+                Number of reads unmapped: other |	28393
+                     % of reads unmapped: other |	0.02%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+
+Number of Reads	114505523
+Reads With Valid Barcodes	0.132487
+Sequencing Saturation	0.556104
+Q30 Bases in CB+UMI	0.578333
+Q30 Bases in RNA read	0.867403
+Reads Mapped to Genome: Unique+Multiple	0.71559
+Reads Mapped to Genome: Unique	0.631552
+Reads Mapped to Gene: Unique+Multiple Gene	0.0733507
+Reads Mapped to Gene: Unique Gene	0.0733507
+Estimated Number of Cells	525
+Unique Reads in Cells Mapped to Gene	6426140
+Fraction of Unique Reads in Cells	0.765102
+Mean Reads per Cell	12240
+Median Reads per Cell	11320
+UMIs in Cells	2277484
+Mean UMI per Cell	4338
+Median UMI per Cell	4194
+Mean Gene per Cell	2839
+Median Gene per Cell	2819
+Total Gene Detected	30526
+
+                                  	   noUnmapped        4152466
+                                       noNoFeature        1931049
+                                      MultiFeature         687864
+                       subMultiFeatureMultiGenomic         413713
+                                noTooManyWLmatches              0
+                              noMMtoWLwithoutExact              0
+                                        yesWLmatch        8399061
+                                yessubWLmatchExact        8399061
+                       yessubWLmatch_UniqueFeature        8399061
+                                   yesCellBarcodes          37630
+                                           yesUMIs        3728307
+
+<img width="369" height="341" alt="image" src="https://github.com/user-attachments/assets/8a553d71-dc28-42c0-98e4-901f6b395c7a" />
+										   
+###=================================================================###
+
+mkdir -p /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9
+
+ulimit -n 65536
+
+nohup STAR --soloType CB_UMI_Complex \
+  --readFilesIn ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA2_PIP_mRNA_S9_R2_001.fastq.gz \
+               ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA2_PIP_mRNA_S9_R1_001.fastq.gz \
+  --readFilesCommand zcat \
+  --genomeDir ~/LABMEMBERS/TOBA/star_index_hg38_mm10 \
+  --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 \
+  --soloUMIposition 0_39_0_41 \
+  --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt \
+                   ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt \
+  --soloCBmatchWLtype Exact \
+  --soloFeatures Gene \
+  --outSAMtype BAM SortedByCoordinate \
+  --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM \
+  --runThreadN 32 \
+  --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/ \
+  > /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/run.log 2>&1 &
+
+echo "PID: $!"
+tail -f /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/run.log
+
+	/usr/lib/rna-star/bin/STAR-avx2 --soloType CB_UMI_Complex --readFilesIn /home/lopez_cascales/LABMEMBERS/TOBA/chien_260712/fastqs/TA2_PIP_mRNA_S9_R2_001.fastq.gz /home/lopez_cascales/LABMEMBERS/TOBA/chien_260712/fastqs/TA2_PIP_mRNA_S9_R1_001.fastq.gz --readFilesCommand zcat --genomeDir /home/lopez_cascales/LABMEMBERS/TOBA/star_index_hg38_mm10 --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 --soloUMIposition 0_39_0_41 --soloCBwhitelist /home/lopez_cascales/LABMEMBERS/TOBA/tier1.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier2.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier3.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier4.txt --soloCBmatchWLtype Exact --soloFeatures Gene --outSAMtype BAM SortedByCoordinate --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM --runThreadN 32 --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/
+	STAR version: 2.7.10a   compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Jul 29 15:23:26 ..... started STAR run
+Jul 29 15:23:39 ..... loading genome
+Jul 29 15:24:37 ..... started mapping
+Jul 29 15:30:41 ..... finished mapping
+Jul 29 15:30:46 ..... started Solo counting
+Jul 29 15:31:00 ..... finished Solo counting
+Jul 29 15:31:00 ..... started sorting BAM
+Jul 29 15:43:04 ..... finished successfully
+
+                              Started job on |	Jul 29 14:49:33
+                             Started mapping on |	Jul 29 14:50:43
+                                    Finished on |	Jul 29 15:09:25
+       Mapping speed, Million of reads per hour |	367.40
+
+                          Number of input reads |	114505523
+                      Average input read length |	151
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	72316161
+                        Uniquely mapped reads % |	63.16%
+                          Average mapped length |	131.94
+                       Number of splices: Total |	27309788
+            Number of splices: Annotated (sjdb) |	26910683
+                       Number of splices: GT/AG |	26965350
+                       Number of splices: GC/AG |	141949
+                       Number of splices: AT/AC |	5897
+               Number of splices: Non-canonical |	196592
+                      Mismatch rate per base, % |	0.53%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.75
+                        Insertion rate per base |	0.02%
+                       Insertion average length |	1.60
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	9622897
+             % of reads mapped to multiple loci |	8.40%
+        Number of reads mapped to too many loci |	244930
+             % of reads mapped to too many loci |	0.21%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	32293142
+                 % of reads unmapped: too short |	28.20%
+                Number of reads unmapped: other |	28393
+                     % of reads unmapped: other |	0.02%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+
+Number of Reads	131804607
+Reads With Valid Barcodes	0.126192
+Sequencing Saturation	0.548816
+Q30 Bases in CB+UMI	0.573698
+Q30 Bases in RNA read	0.828608
+Reads Mapped to Genome: Unique+Multiple	0.597596
+Reads Mapped to Genome: Unique	0.524019
+Reads Mapped to Gene: Unique+Multiple Gene	0.0569029
+Reads Mapped to Gene: Unique Gene	0.0569029
+Estimated Number of Cells	501
+Unique Reads in Cells Mapped to Gene	5799517
+Fraction of Unique Reads in Cells	0.773262
+Mean Reads per Cell	11575
+Median Reads per Cell	10993
+UMIs in Cells	2112438
+Mean UMI per Cell	4216
+Median UMI per Cell	4118
+Mean Gene per Cell	2767
+Median Gene per Cell	2762
+Total Gene Detected	30074
+
+                                     noUnmapped           6617111
+                                       noNoFeature        1906520
+                                      MultiFeature         608940
+                       subMultiFeatureMultiGenomic         386702
+                                noTooManyWLmatches              0
+                              noMMtoWLwithoutExact              0
+                                        yesWLmatch        7500063
+                                yessubWLmatchExact        7500063
+                       yessubWLmatch_UniqueFeature        7500063
+                                   yesCellBarcodes          37640
+                                           yesUMIs        3383910  
+
+<img width="369" height="341" alt="image" src="https://github.com/user-attachments/assets/0775e585-c3c2-448d-b89f-3cea78766590" />
+										   
+##############################################################################################
+
+Summary 
+
+| Sample | Reads | Uniquely mapped | Too short | 
+| :--- | :---: | :---: | ---: |
+| TA | 256M | 63% | 28% |
+| TA1 | 114M| 63% | 28% |
+| TA2 | 131M | 63% | 28% |
+
+El 63% de mapping es razonable para barnyard (hg38+mm10). 
+El 28% "too short" es normal en PIPseq v3 por el UMI de 3bp.
+
+###########################################################################################
+
+smb://smb01.isi01-rx.erasmusmc.nl/chien_data/Lab/Data_and_Analysis/Toba%20Ajani/Multiplex FUNseq/All PDTs.xlsx
+secuencias de los PABs.
+ La parte en rojo es el barcode único de cada PAB:
+
+PAB1: CAT GAT TGG CTC
+PAB2: GAG GCG ATT GAT
+PAB3: TGT CCG GCA ATA
+PAB4: TGG TGA ACC TGG
+PAB5: GAT CGT AAT ACC
+
+
+Para tu experimento:
+
+TA: HeLa=PAB3, MYCAP=PAB4
+TA1: HeLa=PAB4, MYCAP=PAB5
+TA2: HeLa=PAB4, MYCAP=PAB5
+
+# Crear whitelist de PAB barcodes
+cat > /media/lopez_cascales/DATA1/chien_260712/PAB_barcodes.txt << 'EOF'
+CATGATTGGCTC
+GAGGCGATTGAT
+TGTCCGGCAATA
+TGGTGAACCTGG
+GATCGTAATACC
+EOF
+
+cat /media/lopez_cascales/DATA1/chien_260712/PAB_barcodes.txt
+[11]   Done                    nohup STAR --soloType CB_UMI_Complex --readFilesIn ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA2_PIP_mRNA_S9_R2_001.fastq.gz ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA2_PIP_mRNA_S9_R1_001.fastq.gz --readFilesCommand zcat --genomeDir ~/LABMEMBERS/TOBA/star_index_hg38_mm10 --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 --soloUMIposition 0_39_0_41 --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt --soloCBmatchWLtype Exact --soloFeatures Gene --outSAMtype BAM SortedByCoordinate --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM --runThreadN 32 --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/ > /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/run.log 2>&1
+CATGATTGGCTC
+GAGGCGATTGAT
+TGTCCGGCAATA
+TGGTGAACCTGG
+GATCGTAATACC
+
+
+#################################################################################################
+zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_PAB_S1_R2_001.fastq.gz | head -8
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ ls
+TA1_PIP_PAB_S8_R1_001.fastq.gz   TA2_PIP_PAB_S10_R2_001.fastq.gz
+TA1_PIP_PAB_S8_R2_001.fastq.gz   TA_PIP_PAB_S1_R1_001.fastq.gz
+TA2_PIP_PAB_S10_R1_001.fastq.gz  TA_PIP_PAB_S1_R2_001.fastq.gz
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ ^C
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_PAB_S1_R2_001.fastq.gz | head -8
+@A00383:1078:HWM73DSXF:1:1101:17002:1000 2:N:0:CCGCGGTT
+ACCTTAGTAATGATAGGTATACTGTTTATTATAGGCAGGCCATCCATGATTGGCTCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAAAAATTTTTTGGGGGGAAAGTTAAAAAAGTAAACGTGAAATATAGGTTG
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFF,,,,,,:F,FFF::,,,,,,F,,,,,,,::F::,,,F:,:,,,,,,,,,:F,,:
+@A00383:1078:HWM73DSXF:1:1101:21106:1000 2:N:0:CCGCGGTT
+TTGCCTAATCTGTTTCTTTTTCCTTTTCCCCTAGTTCTTACAGGTTTCGTTGTGTTTTTTAATCTAATAAAATAGAAAGATCCCTTCAAAAAAAAAAAAAAAAAAAGAGTATAACCCTGATCGTAGGAATTTATAAATATTAACGTTAAGA
++
+:FFFFFFFFFFFFF:FFF:FFF:FFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFFFFFFFFFFF:FFFFFFFFFFFFFF,::,FFFFFFFFFFFFFFFFFFFFFF,,:::,:FF,F:,,,,,,,,:::,:,,F,:F,,,,,:F,,:,,,,,
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ 
+
+###################################################################################################
+
+
+zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_PAB_S1_R2_001.fastq.gz | \
+  awk 'NR%4==2' | head -20 | \
+  grep -o 'CATGATTGGCTC\|GAGGCGATTGAT\|TGTCCGGCAATA\|TGGTGAACCTGG\|GATCGTAATACC'
+  
+  
+CATGATTGGCTC
+CATGATTGGCTC
+CATGATTGGCTC
+CATGATTGGCTC
+CATGATTGGCTC
+CATGATTGGCTC
+CATGATTGGCTC
+CATGATTGGCTC
+
+
+  ### Position 
+  
+  zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_PAB_S1_R2_001.fastq.gz | \
+  awk 'NR%4==2' | head -5 | \
+  while read line; do
+    echo "$line" | grep -bo 'CATGATTGGCTC\|GAGGCGATTGAT\|TGTCCGGCAATA\|TGGTGAACCTGG\|GATCGTAATACC'
+  done
+  
+  44:CATGATTGGCTC
+
+  # [0-43: secuencia constante del oligo] [44-55: barcode PAB 12bp] [56+: polyA tail]
+  
+
+  
+  
+  # Ver las primeras 5 secuencias completas del R2
+zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_PAB_S1_R2_001.fastq.gz | \
+  awk 'NR%4==2' | head -5
+
+ACCTTAGTAATGATAGGTATACTGTTTATTATAGGCAGGCCATCCATGATTGGCTCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAAAAATTTTTTGGGGGGAAAGTTAAAAAAGTAAACGTGAAATATAGGTTG
+TTGCCTAATCTGTTTCTTTTTCCTTTTCCCCTAGTTCTTACAGGTTTCGTTGTGTTTTTTAATCTAATAAAATAGAAAGATCCCTTCAAAAAAAAAAAAAAAAAAAGAGTATAACCCTGATCGTAGGAATTTATAAATATTAACGTTAAGA
+CCCCTTTTTATACTAATAATCTTATAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAAAAAATTTTAGATTGGGGATTTTGAAAAATGAGAGGGTTTATGGGGGGGGGGGCCGGGGAATAAAAAAGTGGGGGGG
+CTGTTTCAATGGCATTTTGTGGCATTTGTCTTTACCGAGTGCCAATAAATTTTCTTTGAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGGGTGGTGGGGGGGGG
+GATGGATGATTGATTGCTTTTAAAACTTATAACAGAAATAAAATTGTAATCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTCGCTTTAAGATCGTGGGAATGTAGAACAATGAACGTTTAGATAGCGGTGGGGGCCGGAAAA
+
+# Confirmar que el barcode siempre está en posición 44
+zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/TA_PIP_PAB_S1_R2_001.fastq.gz | \
+  awk 'NR%4==2' | head -1000 | \
+  while read line; do
+    echo "$line" | grep -bo 'CATGATTGGCTC\|GAGGCGATTGAT\|TGTCCGGCAATA\|TGGTGAACCTGG\|GATCGTAATACC'
+  done | cut -d: -f1 | sort | uniq -c
+  
+      1 24
+      1 29
+      1 38
+      1 41
+      1 42
+      5 43
+    301 44 # # La posición 44 es dominante (301 de 313 reads con barcode) muy consistente. 
+      2 45
+
+
+###############################################################################################
+
+# Ahora el plan para procesar los PABs:
+
+ La estrategia es crear un "genoma ficticio" con las 5 secuencias PAB 
+y alinear R2 contra él, usando R1 para identificar la célula (igual que mRNA).
+
+bash
+# 1. Crear FASTA ficticio con las secuencias PAB completas (usando el oligo completo)
+
+mkdir -p /media/lopez_cascales/DATA1/chien_260712/PAB_ref
+mkdir -p /media/lopez_cascales/DATA1/chien_260712/PAB_index
+
+cat > /media/lopez_cascales/DATA1/chien_260712/PAB_ref/PAB_sequences.fa << 'EOF'
+>PAB1_CATGATTGGCTC
+ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTCATGATTGGCTCTTTTTTTTTTTTTTTTTTTTTTTTTT
+>PAB2_GAGGCGATTGAT
+ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTGAGGCGATTGATTTTTTTTTTTTTTTTTTTTTTTTTTT
+>PAB3_TGTCCGGCAATA
+ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTTGTCCGGCAATATTTTTTTTTTTTTTTTTTTTTTTTTT
+>PAB4_TGGTGAACCTGG
+ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTTGGTGAACCTGGTTTTTTTTTTTTTTTTTTTTTTTTTT
+>PAB5_GATCGTAATACC
+ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTGATCGTAATACCTTTTTTTTTTTTTTTTTTTTTTTTTT
+EOF
+
+# 2. Crear GTF ficticio
+cat > /media/lopez_cascales/DATA1/chien_260712/PAB_ref/PAB_sequences.gtf << 'EOF'
+PAB1_CATGATTGGCTC	PAB	gene	1	82	.	+	.	gene_id "PAB1"; gene_name "PAB1";
+PAB1_CATGATTGGCTC	PAB	transcript	1	82	.	+	.	gene_id "PAB1"; transcript_id "PAB1"; gene_name "PAB1";
+PAB1_CATGATTGGCTC	PAB	exon	1	82	.	+	.	gene_id "PAB1"; transcript_id "PAB1"; gene_name "PAB1";
+PAB2_GAGGCGATTGAT	PAB	gene	1	82	.	+	.	gene_id "PAB2"; gene_name "PAB2";
+PAB2_GAGGCGATTGAT	PAB	transcript	1	82	.	+	.	gene_id "PAB2"; transcript_id "PAB2"; gene_name "PAB2";
+PAB2_GAGGCGATTGAT	PAB	exon	1	82	.	+	.	gene_id "PAB2"; transcript_id "PAB2"; gene_name "PAB2";
+PAB3_TGTCCGGCAATA	PAB	gene	1	82	.	+	.	gene_id "PAB3"; gene_name "PAB3";
+PAB3_TGTCCGGCAATA	PAB	transcript	1	82	.	+	.	gene_id "PAB3"; transcript_id "PAB3"; gene_name "PAB3";
+PAB3_TGTCCGGCAATA	PAB	exon	1	82	.	+	.	gene_id "PAB3"; transcript_id "PAB3"; gene_name "PAB3";
+PAB4_TGGTGAACCTGG	PAB	gene	1	82	.	+	.	gene_id "PAB4"; gene_name "PAB4";
+PAB4_TGGTGAACCTGG	PAB	transcript	1	82	.	+	.	gene_id "PAB4"; transcript_id "PAB4"; gene_name "PAB4";
+PAB4_TGGTGAACCTGG	PAB	exon	1	82	.	+	.	gene_id "PAB4"; transcript_id "PAB4"; gene_name "PAB4";
+PAB5_GATCGTAATACC	PAB	gene	1	82	.	+	.	gene_id "PAB5"; gene_name "PAB5";
+PAB5_GATCGTAATACC	PAB	transcript	1	82	.	+	.	gene_id "PAB5"; transcript_id "PAB5"; gene_name "PAB5";
+PAB5_GATCGTAATACC	PAB	exon	1	82	.	+	.	gene_id "PAB5"; transcript_id "PAB5"; gene_name "PAB5";
+EOF
+
+# 3. Construir índice STAR para PABs (pequeño, tardará segundos)
+STAR --runMode genomeGenerate \
+  --genomeDir /media/lopez_cascales/DATA1/chien_260712/PAB_index \
+  --genomeFastaFiles /media/lopez_cascales/DATA1/chien_260712/PAB_ref/PAB_sequences.fa \
+  --sjdbGTFfile /media/lopez_cascales/DATA1/chien_260712/PAB_ref/PAB_sequences.gtf \
+  --genomeSAindexNbases 4 \
+  --runThreadN 8
+
+echo "PAB index done"
+!!!!! WARNING: --genomeSAindexNbases 4 is too large for the genome size=410, which may cause seg-fault at the mapping step. Re-run genome generation with recommended --genomeSAindexNbases 3
+Jul 29 16:01:32 ... starting to sort Suffix Array. This may take a long time...
+Jul 29 16:01:32 ... sorting Suffix Array chunks and saving them to disk...
+Jul 29 16:01:32 ... loading chunks from disk, packing SA...
+Jul 29 16:01:32 ... finished generating suffix array
+Jul 29 16:01:32 ... generating Suffix Array index
+Jul 29 16:01:32 ... completed Suffix Array index
+Jul 29 16:01:32 ... writing Genome to disk ...
+Jul 29 16:01:32 ... writing Suffix Array to disk ...
+Jul 29 16:01:32 ... writing SAindex to disk
+Jul 29 16:01:32 ..... finished successfully
+PAB index done
+lopez_cascales@BM-581
+
+
+STAR --runMode genomeGenerate \
+  --genomeDir /media/lopez_cascales/DATA1/chien_260712/PAB_index \
+  --genomeFastaFiles /media/lopez_cascales/DATA1/chien_260712/PAB_ref/PAB_sequences.fa \
+  --sjdbGTFfile /media/lopez_cascales/DATA1/chien_260712/PAB_ref/PAB_sequences.gtf \
+  --genomeSAindexNbases 3 \
+  --runThreadN 32
+
+echo "PAB index done"
+
+!!!!! WARNING: Could not move Log.out file from ./Log.out into /media/lopez_cascales/DATA1/chien_260712/PAB_index/Log.out. Will keep ./Log.out
+
+Jul 29 16:02:36 ... starting to generate Genome files
+Jul 29 16:02:36 ..... processing annotations GTF
+Jul 29 16:02:36 ... starting to sort Suffix Array. This may take a long time...
+Jul 29 16:02:36 ... sorting Suffix Array chunks and saving them to disk...
+Jul 29 16:02:36 ... loading chunks from disk, packing SA...
+Jul 29 16:02:36 ... finished generating suffix array
+Jul 29 16:02:36 ... generating Suffix Array index
+Jul 29 16:02:36 ... completed Suffix Array index
+Jul 29 16:02:36 ... writing Genome to disk ...
+Jul 29 16:02:36 ... writing Suffix Array to disk ...
+Jul 29 16:02:36 ... writing SAindex to disk
+Jul 29 16:02:36 ..... finished successfully
+PAB index done
+
+#####################################################################################
+
+ulimit -n 65536
+
+for SAMPLE in TA_PIP_PAB_S1 TA1_PIP_PAB_S8 TA2_PIP_PAB_S10; do
+  echo "Processing $SAMPLE..."
+  mkdir -p /media/lopez_cascales/DATA1/chien_260712/${SAMPLE}
+  
+  STAR --soloType CB_UMI_Complex \
+    --readFilesIn ~/LABMEMBERS/TOBA/chien_260712/fastqs/${SAMPLE}_R2_001.fastq.gz \
+                 ~/LABMEMBERS/TOBA/chien_260712/fastqs/${SAMPLE}_R1_001.fastq.gz \
+    --readFilesCommand zcat \
+    --genomeDir /media/lopez_cascales/DATA1/chien_260712/PAB_index \
+    --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 \
+    --soloUMIposition 0_39_0_41 \
+    --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt \
+                     ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt \
+    --soloCBmatchWLtype Exact \
+    --soloFeatures Gene \
+    --outSAMtype BAM SortedByCoordinate \
+    --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM \
+    --runThreadN 64 \
+    --genomeSAindexNbases 3 \
+    --outFileNamePrefix /media/lopez_cascales/DATA1/chien_260712/${SAMPLE}/ \
+    > /media/lopez_cascales/DATA1/chien_260712/${SAMPLE}/run.log 2>&1
+  
+  echo "Done: $SAMPLE"
+done
+
+################################################################################################
+
+# Procesamiento PIP-PAB
+
+```bash
+for SAMPLE in TA_PIP_PAB_S1 TA1_PIP_PAB_S8 TA2_PIP_PAB_S10; do
+    echo "Processing $SAMPLE..."
+
+    mkdir -p "/media/lopez_cascales/DATA1/chien_260712/$SAMPLE"
+
+    paste \
+        <(zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/${SAMPLE}_R1_001.fastq.gz | awk 'NR%4==2') \
+        <(zcat ~/LABMEMBERS/TOBA/chien_260712/fastqs/${SAMPLE}_R2_001.fastq.gz | awk 'NR%4==2') |
+    awk '{
+        r1 = $1
+        r2 = $2
+
+        # Extraer barcode celular de R1
+        cb = substr(r1,1,8) substr(r1,12,6) substr(r1,21,6) substr(r1,32,8)
+
+        # Extraer UMI de R1
+        umi = substr(r1,40,3)
+
+        # Extraer barcode PAB de R2
+        pab = substr(r2,45,12)
+
+        print cb "\t" umi "\t" pab
+    }' |
+    gzip > "/media/lopez_cascales/DATA1/chien_260712/$SAMPLE/CB_UMI_PAB.tsv.gz"
+
+    echo "Done: $SAMPLE"
+done
+
+Processing TA_PIP_PAB_S1...
+Done: TA_PIP_PAB_S1
+Processing TA1_PIP_PAB_S8...
+Done: TA1_PIP_PAB_S8
+Processing TA2_PIP_PAB_S10...
+Done: TA2_PIP_PAB_S10
+
+##########################################################################################
+PAB1: CATGATTGGCTC
+PAB2: GAGGCGATTGAT
+PAB3: TGTCCGGCAATA
+PAB4: TGGTGAACCTGG
+PAB5: GATCGTAATACC
+
+
+Para tu experimento:
+
+TA: HeLa=PAB3, MYCAP=PAB4
+TA1: HeLa=PAB4, MYCAP=PAB5
+TA2: HeLa=PAB4, MYCAP=PAB5
+
+# Crear whitelist de PAB barcodes
+cat > /media/lopez_cascales/DATA1/chien_260712/PAB_barcodes.txt << 'EOF'
+CATGATTGGCTC
+GAGGCGATTGAT
+TGTCCGGCAATA
+TGGTGAACCTGG
+GATCGTAATACC
+EOF
+
+
+# Distribución de PAB barcodes válidos en TA 
+# TA: HeLa=PAB3 TGTCCGGCAATA, MYCAP=PAB4 TGGTGAACCTGG
+
+zcat /media/lopez_cascales/DATA1/chien_260712/TA_PIP_PAB_S1/CB_UMI_PAB.tsv.gz | \
+  awk '$3 == "CATGATTGGCTC" || $3 == "GAGGCGATTGAT" || $3 == "TGTCCGGCAATA" || $3 == "TGGTGAACCTGG" || $3 == "GATCGTAATACC"' | \
+  cut -f3 | sort | uniq -c | sort -rn
+  
+4624395 CATGATTGGCTC
+   2551 GAGGCGATTGAT
+     56 TGGTGAACCTGG  (PAB4)
+      8 TGTCCGGCAATA  (PAB3)
+      6 GATCGTAATACC
+  
+
+ # TA1: HeLa=PAB4 TGGTGAACCTGG, MYCAP=PAB5 GATCGTAATACC    
+  zcat /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | \
+  awk '$3 == "CATGATTGGCTC" || $3 == "GAGGCGATTGAT" || $3 == "TGTCCGGCAATA" || $3 == "TGGTGAACCTGG" || $3 == "GATCGTAATACC"' | \
+  cut -f3 | sort | uniq -c | sort -rn
+  
+  19133422 TGGTGAACCTGG  (PAB4)
+   3509762 GATCGTAATACC  (PAB5)
+    158121 CATGATTGGCTC
+     50609 TGTCCGGCAATA
+     25120 GAGGCGATTGAT
+
+  # TA2: HeLa=PAB4 TGGTGAACCTGG, MYCAP=PAB5 GATCGTAATACC
+  zcat /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_PAB_S10/CB_UMI_PAB.tsv.gz | \
+  awk '$3 == "CATGATTGGCTC" || $3 == "GAGGCGATTGAT" || $3 == "TGTCCGGCAATA" || $3 == "TGGTGAACCTGG" || $3 == "GATCGTAATACC"' | \
+  cut -f3 | sort | uniq -c | sort -rn
+  
+ 21340774 TGGTGAACCTGG    (PAB4)
+  3805082 GATCGTAATACC    (PAB5)
+   257669 CATGATTGGCTC
+    87527 TGTCCGGCAATA
+    36488 GAGGCGATTGAT
+
+
+# Total reads
+zcat /media/lopez_cascales/DATA1/chien_260712/TA_PIP_PAB_S1/CB_UMI_PAB.tsv.gz | wc -l
+
+15939873
+
+zcat /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | wc -l
+
+25673152
+
+
+zcat /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_PAB_S10/CB_UMI_PAB.tsv.gz | wc -l
+
+28758365
+
+##############################################################################################
+# Células filtradas de mRNA
+wc -l /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/Solo.out/Gene/filtered/barcodes.tsv
+head -3 /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/Solo.out/Gene/filtered/barcodes.tsv
+
+GTGAACTC_CTTCGA_GTTGCT_AAACTACA
+CAATTCTC_GAGATA_TAGAAC_AAACTACA
+GAAATACG_CTATGG_TAGAAC_AAACTGTG
+
+
+wc -l /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/Solo.out/Gene/filtered/barcodes.tsv
+head -3 /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/Solo.out/Gene/filtered/barcodes.tsv
+
+AGAAACCA_CTATGG_AAAGAC_AAACTACA
+AAAGAGGC_TCTGTG_AAAGGC_AAACTACA
+AGAGGTGC_TTTCTC_AATACC_AAACTACA
+
+
+wc -l /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/Solo.out/Gene/filtered/barcodes.tsv
+head -3 /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/Solo.out/Gene/filtered/barcodes.tsv
+
+
+CTGGGTAT_GGTCTA_ACAACC_AAACTACA
+AAACTACA_CTATGG_AGAAAC_AAACTACA
+CTGGGTAT_TCTACC_AGTGGA_AAACTACA
+
+########################################################################################################################################
+
+
+# ¿Cuántas células filtradas?
+wc -l /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/Solo.out/Gene/filtered/barcodes.tsv
+wc -l /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/Solo.out/Gene/filtered/barcodes.tsv
+wc -l /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/Solo.out/Gene/filtered/barcodes.tsv
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ wc -l /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/Solo.out/Gene/filtered/barcodes.tsv
+272 /media/lopez_cascales/DATA1/chien_260712/TA_PIP_mRNA_S6/Solo.out/Gene/filtered/barcodes.tsv
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ wc -l /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/Solo.out/Gene/filtered/barcodes.tsv
+525 /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/Solo.out/Gene/filtered/barcodes.tsv
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ wc -l /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/Solo.out/Gene/filtered/barcodes.tsv
+501 /media/lopez_cascales/DATA1/chien_260712/TA2_PIP_mRNA_S9/Solo.out/Gene/filtered/barcodes.tsv
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/chien_260712/fastqs$ 
+
+
+
+# Ver cómo está el CB en el PAB file (primeras líneas con PAB válido)
+zcat /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | \
+  awk '$3 == "TGGTGAACCTGG" || $3 == "GATCGTAATACC"' | head -5
+  
+  
+ACTAACGCGAAACCGGGTTTGGGCTATA	AGC	TGGTGAACCTGG
+ACTAACGCGACCTTGCTTGTGGTGGTGC	TGG	GATCGTAATACC
+CACTAACCACAACCTATGCCCTGGGTAT	TTG	TGGTGAACCTGG
+CCTACGCTAAAGTGTCCATATGGCTAGT	ATG	TGGTGAACCTGG
+AAAGTCCAGAGAAGGGAACAGTGGAAAG	CCC	TGGTGAACCTGG
+
+
+# Convertir barcodes mRNA (con _) a formato concatenado (sin _) para TA1
+sed 's/_//g' /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/Solo.out/Gene/filtered/barcodes.tsv > \
+  /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/barcodes_concat.txt
+
+
+ TA1: HeLa=PAB4 TGGTGAACCTGG, MYCAP=PAB5 GATCGTAATACC    
+ 
+ 
+# Cruzar PAB con células reales y contar PAB por célula
+zcat /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | \
+  awk '$3 == "TGGTGAACCTGG" || $3 == "GATCGTAATACC"' | \
+  awk 'NR==FNR{cb[$1]=1; next} $1 in cb {print $1"\t"$3}' \
+    /media/lopez_cascales/DATA1/chien_260712/TA1_PIP_mRNA_S7/barcodes_concat.txt - | \
+  sort | uniq -c | sort -rn | head -20
+  
+  
+   63870 GAAATACGTTAACGCAAACAAGTAGTTA	TGGTGAACCTGG  PAB4
+   6624 TAACTTCTCACATTGCACTAGGAGGTTT	TGGTGAACCTGG  PAB4
+   5973 AGAGGTGCTGGGTTGTTTGGCTGGGTAT	TGGTGAACCTGG  PAB4
+   4825 GTGAACTCCCGTATCTTGTTAGTAATGG	TGGTGAACCTGG  PAB4
+   4217 TCTAAACTTGAGAAGATACCTAATGTGG	GATCGTAATACC  PAB5
+   3732 TAGTCTCTTCAGTCCACGAAGACACAAA	TGGTGAACCTGG  PAB4
+   3684 CAATTCTCTCTACCAAACTCAAAGAGGC	TGGTGAACCTGG  PAB4
+   3369 GTAAACAATTCGAATGAACCGTCAAGAG	TGGTGAACCTGG  PAB4
+   3323 GAAATACGCCAAATTCTACCACCTGAAG	TGGTGAACCTGG  PAB4
+   3186 AGAAACCACTATGGAAAGACAAACTACA	TGGTGAACCTGG  PAB4
+   3165 TATGTGAAAATACCTCAGTCCCTTTACA	TGGTGAACCTGG  PAB4
+   2701 GTAAACAAAAAGACTCTACCCGTGGGAT	GATCGTAATACC  PAB5
+   2536 TAGTCTCTCTTTAGCCAAATGGCTATAA	TGGTGAACCTGG  PAB4
+   2388 TCTAAACTGTTCACAAGAGAACATGGAC	TGGTGAACCTGG  PAB4
+   2241 CACTAACCGCTCTTAACTGATATGTGAA	GATCGTAATACC  PAB5
+   2204 AAAGAGGCAGAAGGCAATACCTCAAACA	GATCGTAATACC  PAB5
+   2187 CAATTCTCAATACCCTTGACACTAATTG	GATCGTAATACC  PAB5
+   2173 AAAGAGGCTAGCGAGACAATAGTAATGG	TGGTGAACCTGG  PAB4
+   2131 TAGTCTCTGATGAAAAGAGAATATGCAA	GATCGTAATACC  PAB5
+   2093 TCTAAACTCAATACAAAGACGATGGTTA	TGGTGAACCTGG  PAB4
+
+########################################################################################################################################
+  # Para los 3 samples: generar tabla CB -> PAB assignment
+for SAMPLE_PAIR in "TA_PIP_mRNA_S6:TA_PIP_PAB_S1:TGTCCGGCAATA:TGGTGAACCTGG" \
+                   "TA1_PIP_mRNA_S7:TA1_PIP_PAB_S8:TGGTGAACCTGG:GATCGTAATACC" \
+                   "TA2_PIP_mRNA_S9:TA2_PIP_PAB_S10:TGGTGAACCTGG:GATCGTAATACC"; do
+
+  MRNA=$(echo $SAMPLE_PAIR | cut -d: -f1)
+  PAB=$(echo $SAMPLE_PAIR | cut -d: -f2)
+  PAB_A=$(echo $SAMPLE_PAIR | cut -d: -f3)
+  PAB_B=$(echo $SAMPLE_PAIR | cut -d: -f4)
+  OUTDIR=/media/lopez_cascales/DATA1/chien_260712
+
+  echo "Processing $MRNA..."
+
+  # Convertir barcodes
+  
+  sed 's/_//g' ${OUTDIR}/${MRNA}/Solo.out/Gene/filtered/barcodes.tsv > \
+    ${OUTDIR}/${MRNA}/barcodes_concat.txt
+
+  # Contar PAB reads por célula y asignar identidad
+  
+  zcat ${OUTDIR}/${PAB}/CB_UMI_PAB.tsv.gz | \
+    awk -v pa="$PAB_A" -v pb="$PAB_B" '$3 == pa || $3 == pb' | \
+    awk 'NR==FNR{cb[$1]=1; next} $1 in cb {print $1"\t"$3}' \
+      ${OUTDIR}/${MRNA}/barcodes_concat.txt - | \
+    sort | uniq -c | \
+    awk '{print $2"\t"$3"\t"$1}' | \
+    sort -k1,1 -k3,3rn | \
+    awk '!seen[$1]++' | \
+    awk '{print $1"\t"$2"\t"$3}' \
+    > ${OUTDIR}/${MRNA}/PAB_assignment.tsv
+
+  echo "Done: $(wc -l < ${OUTDIR}/${MRNA}/PAB_assignment.tsv) cells assigned"
+done
+  
+##############################################################################################
+
+
+OUTDIR=/media/lopez_cascales/DATA1/chien_260712
+
+for SAMPLE_PAIR in \
+  "TA_PIP_mRNA_S6:TA_PIP_PAB_S1:TGTCCGGCAATA:TGGTGAACCTGG" \
+  "TA1_PIP_mRNA_S7:TA1_PIP_PAB_S8:TGGTGAACCTGG:GATCGTAATACC" \
+  "TA2_PIP_mRNA_S9:TA2_PIP_PAB_S10:TGGTGAACCTGG:GATCGTAATACC"; do
+
+  MRNA=$(echo $SAMPLE_PAIR | cut -d: -f1)
+  PAB=$(echo $SAMPLE_PAIR | cut -d: -f2)
+  PAB_A=$(echo $SAMPLE_PAIR | cut -d: -f3)
+  PAB_B=$(echo $SAMPLE_PAIR | cut -d: -f4)
+
+  echo "Processing $MRNA..."
+
+  sed 's/_//g' ${OUTDIR}/${MRNA}/Solo.out/Gene/filtered/barcodes.tsv > \
+    ${OUTDIR}/${MRNA}/barcodes_concat.txt
+
+  zcat ${OUTDIR}/${PAB}/CB_UMI_PAB.tsv.gz | \
+    awk -v pa="$PAB_A" -v pb="$PAB_B" '$3 == pa || $3 == pb' | \
+    awk 'NR==FNR{cb[$1]=1; next} $1 in cb {print $1"\t"$3}' \
+      ${OUTDIR}/${MRNA}/barcodes_concat.txt - | \
+    sort | uniq -c | \
+    awk '{print $2"\t"$3"\t"$1}' | \
+    sort -k1,1 -k3,3rn | \
+    awk '!seen[$1]++' \
+    > ${OUTDIR}/${MRNA}/PAB_assignment.tsv
+
+  echo "Done: $(wc -l < ${OUTDIR}/${MRNA}/PAB_assignment.tsv) cells assigned out of $(wc -l < ${OUTDIR}/${MRNA}/barcodes_concat.txt) total"
+done
+
+Processing TA_PIP_mRNA_S6...
+Done: 0 cells assigned out of 272 total
+Processing TA1_PIP_mRNA_S7...
+Done: 525 cells assigned out of 525 total
+Processing TA2_PIP_mRNA_S9...
+Done: 501 cells assigned out of 501 total
+
+###########################################################################################################
+# Total number of reads from the PAB library
+
+Importante: esto son lecturas crudas, no UMIs deduplicados — a propósito,
+para no chocar con el techo de saturación de 64 códigos UMI que ya vimos que existe con PIPseq v3/v4.
+
+Important: these are raw reads, not deduplicated UMIs — incidentally,
+to avoid hitting the saturation limit of 64 UMI codes that we have already seen exists with PIPseq v3/v4.
+
+This gives you, per barcode, the total number of reads from the PAB library 
+— whether or not they match PAB4/PAB5 — which is exactly the denominator we needed: independent
+of the numerator (PAB4_reads + PAB5_reads), and specific to the PAB library 
+(not the mRNA library, thus resolving the issue of the two separate libraries
+
+Esto te da, por barcode, el total de lecturas de la librería PAB — matcheen o no PAB4/PAB5 —
+que es exactamente el denominador que necesitábamos: independiente del numerador (PAB4_reads + PAB5_reads),
+y específico de la librería PAB (no de la de mRNA, resolviendo el problema de las dos librerías separadas que mencioné antes).
+
+
+ zcat TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | head -3
+ACTAACGCGAAACCGGGTTTGGGCTATA	AGC	TGGTGAACCTGG
+ACTAACGCGACCTTGCTTGTGGTGGTGC	TGG	GATCGTAATACC
+CACTAACCACAACCTATGCCCTGGGTAT	TTG	TGGTGAACCTGG
+
+ zcat TA2_PIP_PAB_S10/CB_UMI_PAB.tsv.gz | head -3
+TCAGTCCTATGGCGGAGAAAGAGGCCAA	CAT	TGGTGAACCTGG
+AGAGGAGTGAGGAAGGAAGAGAAAGAGG	CGC	GATCGTAAAAAA
+CACAAGGGTGCTTTAGATGTAGTGGCTA	GTC	TGGTGAACCTGG
+
+
+###################################################################################################
+###################################################################################################
+
+
+echo "barcode,total_pab_reads_raw" > TA1_pab_total_depth_per_barcode.csv
+zcat TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | cut -f1 | sort | uniq -c | \
+  awk '{print $2","$1}' >> TA1_pab_total_depth_per_barcode.csv
+
+echo "barcode,total_pab_reads_raw" > TA2_pab_total_depth_per_barcode.csv
+zcat TA2_PIP_PAB_S10/CB_UMI_PAB.tsv.gz | cut -f1 | sort | uniq -c | \
+  awk '{print $2","$1}' >> TA2_pab_total_depth_per_barcode.csv
+
+Total file size
+zcat TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | wc -l
+zcat TA2_PIP_PAB_S10/CB_UMI_PAB.tsv.gz | wc -l
+
+wc -l TA1_pab_total_depth_per_barcode.csv TA2_pab_total_depth_per_barcode.csv
+
+lopez_cascales@BM-581122AEE16D:/media/lopez_cascales/DATA1/chien_260712$ echo "barcode,total_pab_reads_raw" > TA1_pab_total_depth_per_barcode.csv
+zcat TA1_PIP_PAB_S8/CB_UMI_PAB.tsv.gz | cut -f1 | sort | uniq -c | \
+  awk '{print $2","$1}' >> TA1_pab_total_depth_per_barcode.csv
+
+echo "barcode,total_pab_reads_raw" > TA2_pab_total_depth_per_barcode.csv
+zcat TA2_PIP_PAB_S10/CB_UMI_PAB.tsv.gz | cut -f1 | sort | uniq -c | \
+  awk '{print $2","$1}' >> TA2_pab_total_depth_per_barcode.csv
+lopez_cascales@BM-581122AEE16D:/media/lopez_cascales/DATA1/chien_260712$ head -3 TA2_pab_total_depth_per_barcode.csv
+head -3 TA1_pab_total_depth_per_barcode.csv
+barcode,total_pab_reads_raw
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,1
+AAAAAAAAAAAAAAAAAAAAACAAAATT,1
+barcode,total_pab_reads_raw
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,4
+AAAAAAAAAAAAAAAAAAAAAAAGGGTT,1
+
+
+depth_TA1 <- read.csv("TA1_pab_total_depth_per_barcode.csv", stringsAsFactors = FALSE)
+depth_TA2 <- read.csv("TA2_pab_total_depth_per_barcode.csv", stringsAsFactors = FALSE)
+
+pab_TA1 <- read.csv("TA1_PAB_processed.csv", stringsAsFactors = FALSE) |>
+  dplyr::left_join(depth_TA1, by = "barcode")
+pab_TA2 <- read.csv("TA2_PAB_processed.csv", stringsAsFactors = FALSE) |>
+  dplyr::left_join(depth_TA2, by = "barcode")
+
+cat("NA en TA1:", sum(is.na(pab_TA1$total_pab_reads_raw)), "de", nrow(pab_TA1), "\n")
+cat("NA en TA2:", sum(is.na(pab_TA2$total_pab_reads_raw)), "de", nrow(pab_TA2), "\n")
+
+###########################################################################################################
+###########################################################################################################
+####=====================================================================================================#
+####======**PIPseq 300 cells (Bulk)**====================================================================#
+##########################################################################################################
+Reference genome: hg19 (tienes gencode.v19.annotation.gtf → hg19)
+Annotation file: gencode.v19.annotation.gtf
+Read 1: Pipseq_300_cells_S1_L002_R1_001.fastq.gz
+Read 2: Pipseq_300_cells_S1_L002_R2_001.fastq.gz
+
+# Ver las primeras 8 líneas de R1 (barcode read)
+zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | head -8
+
+# Ver las primeras 8 líneas de R2 (transcriptoma)
+zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | head -8
+
+# Longitud exacta de los reads en R1 y R2
+zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+
+zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | head -8
+@A00383:1002:HFHKMDMX2:2:1101:4526:1000 1:N:0:CCATCATT+AGAGGCAA
+GAGTGTACACGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCAGCTAGAGATGCAGCTAGAGATGCATATAGA
++
+F,,:FFFFFFF,FFF:F:F:FF,FFFF,F,FFFFF:FFFFF:F::F,FF,F:FFF,FF:FF,FFF,FFFFF,F,,,FFF,F,FFFFF:F:F:F,FF:,F,::FFF:FF,:,F::FFF,,FF,:F:::,FF,F:,FF,FFFFFF,::,FF,,
+@A00383:1002:HFHKMDMX2:2:1101:7455:1000 1:N:0:CCATCATT+AGAGGCAA
+CATCCGACACATGTGAACCGAGCCAAAGTCGAGGGGAGATGGGAACGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTATATAAATTTAATGTTTTAAAAAAAAACACAAAAGAAAAAAAAAAAAAATAGACACAGAAATAAAAATA
++
+FFFFFF:FFFFFF,:FFFFFFFF,FFFF:F,FFFFFFFF,FFFFFFFF,F,FF:F,:FF:FFFF,FFFFFFFFFFFFF:FF,,,,,,,,,,,,,,,:,,,,,F:,,,:F,:,F,:,,,FFFFFF,,F:,:,,:,,,F,F,,:,,,F,,,,,
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | head -8
+@A00383:1002:HFHKMDMX2:2:1101:4526:1000 2:N:0:CCATCATT+AGAGGCAA
+TGCATCTAGAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATATCTAGATGCATATCTAGATGCATCT
++
+,FFF,FFFFFFFFFF:FF:FF:FFFF:FFFFFF,:FFFFFFFFFFFFFF:FFFFFFF::FF:,FF:FFFFF:F::FF,FFFFFFFFFFFFFFFFFFF,FFF::FFFFFFFFFF:F,:FFFF,F:F,F:FFF:FFFFF,FFFFFFF:,,F,F
+@A00383:1002:HFHKMDMX2:2:1101:7455:1000 2:N:0:CCATCATT+AGAGGCAA
+TAAGCAGTGGTATCAACGCAGAGTGAATGGGCAGATCAACAGGCTTATTAGAAGAATGAACTAAGGTGTCTACCATGATTATTTTTCTAAGCTGGTTGGTTAATAAACAGTACCTGCTCTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFF:FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+8847396 151
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+8847396 151
+
+
+Tomando el primer read de R1:
+
+GAGTGT  ACACGCAT  CT  AGAGATGC  AT  CTAGAGATGC  AT  CTAGAGATGC  ...
+phase   tier1         tier2         tier3           tier4
+
+posiciones 0-2:   phase (0-3 bases variables)
+posiciones 0_7:   barcode tier 1
+posiciones 11_16: barcode tier 2  
+posiciones 20_25: barcode tier 3
+posiciones 31_38: barcode tier 4
+posiciones 39_41: Binning Index (BI)
+
+R2 empieza con TAAGCAGTGGTATCAACGCAGAGT — esa es la secuencia TSO (Template Switch Oligo) típica de PIPseq
+
+Campo							Valor
+Barcode/UMI Source				read1
+Barcode Position				0_7+11_16+20_25+31_38
+UMI/BI Position					39_41
+PIPseq V Library	 			active ## When PIPseq mode is enabled, Poly A Trimming must be set to None
+RNA Library Type				SF
+Single Cell Number Cells		300
+Poly A Trimming					hard trimming
+
+# Ver cuántos reads totales tienes
+echo "Total reads R1:"
+zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | awk 'END{print NR/4}'
+
+# Confirmar el TSO en R2 (debería aparecer en muchos reads)
+zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | awk 'NR%4==2' | grep -c "TAAGCAGTGGTATCAACGCAGAGT"
+
+# Construir índice (solo una vez)
+STAR --runMode genomeGenerate \
+     --genomeDir ~/LABMEMBERS/TOBA/star_index_hg19 \
+     --genomeFastaFiles hg19.fa \
+     --sjdbGTFfile ~/LABMEMBERS/TOBA/gencode.v19.annotation.gtf \
+     --runThreadN 8
+
+# 5. Correr el pipeline PIPseq con STARsolo
+STAR \
+  --soloType CB_UMI_Complex \
+  --readFilesIn \
+    ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz \
+    ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz \
+  --readFilesCommand zcat \
+  --genomeDir ~/LABMEMBERS/TOBA/star_index_hg19 \
+  --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 \
+  --soloUMIposition 0_39_0_41 \
+  --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt \
+  --soloCBmatchWLtype Exact \
+  --soloFeatures Gene \
+  --outSAMtype BAM SortedByCoordinate \
+  --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM \
+  --runThreadN 32 \
+  --outFileNamePrefix ~/LABMEMBERS/TOBA/output/Pipseq_300_
+
+                                 Started job on |	Apr 30 15:31:40
+                             Started mapping on |	Apr 30 15:32:19
+                                    Finished on |	Apr 30 15:33:29
+       Mapping speed, Million of reads per hour |	455.01
+
+                          Number of input reads |	8847396
+                      Average input read length |	151
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	5872876
+                        Uniquely mapped reads % |	66.38%
+                          Average mapped length |	135.05
+                       Number of splices: Total |	1920512
+            Number of splices: Annotated (sjdb) |	1865312
+                       Number of splices: GT/AG |	1879694
+                       Number of splices: GC/AG |	6500
+                       Number of splices: AT/AC |	573
+               Number of splices: Non-canonical |	33745
+                      Mismatch rate per base, % |	0.67%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.64
+                        Insertion rate per base |	0.01%
+                       Insertion average length |	1.42
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	455059
+             % of reads mapped to multiple loci |	5.14%
+        Number of reads mapped to too many loci |	4228
+             % of reads mapped to too many loci |	0.05%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	2513370
+                 % of reads unmapped: too short |	28.41%
+                Number of reads unmapped: other |	1863
+                     % of reads unmapped: other |	0.02%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+
+Number of Reads	8847396
+Reads With Valid Barcodes	0.153924
+Sequencing Saturation	0.710156
+Q30 Bases in CB+UMI	0.61815
+Q30 Bases in RNA read	0.853127
+Reads Mapped to Genome: Unique+Multiple	0.715231
+Reads Mapped to Genome: Unique	0.663797
+Reads Mapped to Gene: Unique+Multiple Gene	0.0880282
+Reads Mapped to Gene: Unique Gene	0.0880282
+Estimated Number of Cells	285
+Unique Reads in Cells Mapped to Gene	692878
+Fraction of Unique Reads in Cells	0.889651
+Mean Reads per Cell	2431
+Median Reads per Cell	72
+UMIs in Cells	169410
+Mean UMI per Cell	594
+Median UMI per Cell	44
+Mean Gene per Cell	361
+Median Gene per Cell	42
+Total Gene Detected	12158
+
+<img width="366" height="341" alt="image" src="https://github.com/user-attachments/assets/0b65d2d2-9562-4575-94ef-9c857059a494" />
+
+cd /home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300_Solo.out/Gene/filtered/
+gzip -k barcodes.tsv
+gzip -k features.tsv
+gzip -k matrix.mtx
+
+R
+,,,
+library(Seurat)
+library(Matrix)
+
+# Cargar la matriz filtrada
+data <- Read10X(
+  data.dir = "/home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300_Solo.out/Gene/filtered/"
+)
+
+# Ver dimensiones
+dim(data) # genes x células filtradas
+# dim(data)
+# [1] 57820   285
+
+
+# Crear objeto Seurat
+seurat_obj <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 3,
+  min.features = 200
+)
+
+seurat_obj
+
+# QC
+seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+
+# Ver métricas QC
+VlnPlot(seurat_obj, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
+
+# Filtrar células de baja calidad
+seurat_obj <- subset(seurat_obj, 
+  subset = nFeature_RNA > 200 & 
+           nFeature_RNA < 6000 & 
+           percent.mt < 20
+)
+
+,,,
+
+# Ver distribución de células antes de filtrar
+summary(colSums(data > 0))  # genes por célula
+summary(colSums(data))       # UMIs por célula
+
+summary(colSums(data > 0))  # genes por célula
+summary(colSums(data))       # UMIs por célula
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   27.0    33.0    42.0   361.5    74.0  7017.0 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   30.0    35.0    44.0   594.4    82.0 14048.0
+
+la mayoría de células tienen muy pocos genes (mediana de 42 genes por célula).
+Solo unas pocas células tienen muchos genes (máximo 7017).
+Esto es una distribución muy sesgada típica de cuando los barcodes no están bien filtrados.
+
+###############################################################################################
+
+# Ver cuántas células tienen más de X genes
+table(cut(colSums(data > 0), breaks=c(0, 100, 200, 500, 1000, 2000, 5000, 10000)))
+
+# Plot de codos (knee plot)
+plot(sort(colSums(data), decreasing=TRUE), 
+     log="y", 
+     xlab="Células (ordenadas)", 
+     ylab="UMIs (log)", 
+     main="Knee plot")
+abline(h=200, col="red", lty=2)
+
+# Crear Seurat con umbral muy bajo para ver todas las células
+seurat_obj2 <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 1,
+  min.features = 50
+)
+seurat_obj2
+
+# An object of class Seurat 
+# 12128 features across 110 samples within 1 assay 
+# Active assay: RNA (12128 features, 0 variable features)
+#  1 layer present: counts
+
+# Knee plot en SVG
+svg("~/LABMEMBERS/TOBA/knee_plot.svg", width=8, height=6)
+plot(sort(colSums(data), decreasing=TRUE), 
+     log="y", 
+     xlab="Células (ordenadas)", 
+     ylab="UMIs (log)", 
+     main="Knee plot - PIPseq 300 cells")
+abline(h=200, col="red", lty=2)
+abline(h=100, col="blue", lty=2)
+legend("topright", legend=c("umbral 200 UMIs", "umbral 100 UMIs"), 
+       col=c("red","blue"), lty=2)
+dev.off()
+
+# Distribución genes por célula en SVG
+svg("~/LABMEMBERS/TOBA/genes_per_cell.svg", width=8, height=6)
+hist(colSums(data > 0), 
+     breaks=50,
+     xlab="Genes por célula", 
+     ylab="Frecuencia",
+     main="Distribución de genes por célula")
+abline(v=200, col="red", lty=2)
+dev.off()
+
+cat("Archivos guardados en ~/LABMEMBERS/TOBA/\n")
+
+ls -lh ~/LABMEMBERS/TOBA/*.svg
+
+svg("~/LABMEMBERS/TOBA/knee_plot.svg", width=8, height=6)
+plot(sort(colSums(data), decreasing=TRUE), 
+     log="y", 
+     xlab="Células (ordenadas)", 
+     ylab="UMIs (log)", 
+     main="Knee plot - PIPseq 300 cells")
+abline(h=200, col="red", lty=2)
+abline(h=100, col="blue", lty=2)
+legend("topright", legend=c("umbral 200 UMIs", "umbral 100 UMIs"), 
+       col=c("red","blue"), lty=2)
+dev.off()
+
+svg("~/LABMEMBERS/TOBA/genes_per_cell.svg", width=8, height=6)
+hist(colSums(data > 0), 
+     breaks=50,
+     xlab="Genes por célula", 
+     ylab="Frecuencia",
+     main="Distribución de genes por célula")
+abline(v=200, col="red", lty=2)
+abline(v=100, col="blue", lty=2)
+dev.off()
+
+# Estadísticas detalladas
+genes_per_cell <- colSums(data > 0)
+umis_per_cell <- colSums(data)
+
+cat("=== Genes por célula ===\n")
+cat("Células con >1000 genes:", sum(genes_per_cell > 1000), "\n")
+cat("Células con >500 genes:", sum(genes_per_cell > 500), "\n")
+cat("Células con >200 genes:", sum(genes_per_cell > 200), "\n")
+cat("Células con >100 genes:", sum(genes_per_cell > 100), "\n")
+cat("Células con >50 genes:", sum(genes_per_cell > 50), "\n")
+
+cat("\n=== UMIs por célula ===\n")
+cat("Células con >1000 UMIs:", sum(umis_per_cell > 1000), "\n")
+cat("Células con >500 UMIs:", sum(umis_per_cell > 500), "\n")
+cat("Células con >200 UMIs:", sum(umis_per_cell > 200), "\n")
+cat("Células con >100 UMIs:", sum(umis_per_cell > 100), "\n")
+
+cat("\nTop 20 células por UMIs:\n")
+sort(umis_per_cell, decreasing=TRUE)[1:20]
+
+# Detailed statistics
+genes_per_cell <- colSums(data > 0)
+umis_per_cell <- colSums(data)
+
+cat("=== Genes per cell ===\n")
+cat("Cells with >1000 genes:", sum(genes_per_cell > 1000), "\n")
+cat("Cells with >500 genes:", sum(genes_per_cell > 500), "\n")
+cat("Cells with >200 genes:", sum(genes_per_cell > 200), "\n")
+cat("Cells with >100 genes:", sum(genes_per_cell > 100), "\n")
+cat("Cells with >50 genes:", sum(genes_per_cell > 50), "\n")
+
+cat("\n=== UMIs per cell ===\n")
+cat("Cells with >1000 UMIs:", sum(umis_per_cell > 1000), "\n")
+cat("Cells with >500 UMIs:", sum(umis_per_cell > 500), "\n")
+cat("Cells with >200 UMIs:", sum(umis_per_cell > 200), "\n")
+cat("Cells with >100 UMIs:", sum(umis_per_cell > 100), "\n")
+
+cat("\nTop 20 cells by UMIs:\n")
+print(sort(umis_per_cell, decreasing=TRUE)[1:20])
+
+=== Genes por célula ===
+Células con >1000 genes: 19 
+Células con >500 genes: 22 
+Células con >200 genes: 34 
+Células con >100 genes: 53 
+Células con >50 genes: 109 
+=== UMIs por célula ===
+Células con >1000 UMIs: 20 
+Células con >500 UMIs: 22 
+Células con >200 UMIs: 37 
+Células con >100 UMIs: 56 
+Top 20 células por UMIs:
+CTGGGTAT_AAACCG_GTGATC_CAAGGGTT GTGTCACC_TGGGTT_GTAGAG_CCTATTTA 
+                          14048                           12775 
+CCTACGCT_ACTTCC_TAACCC_GTCAGGTT AAAGAGGC_GCTCTT_TATTGG_CCTTTACA 
+                          12115                           12024 
+GTGAACTC_GTGATC_ATGTTG_AACAAATG CACTAACC_GAAATC_ACAACC_TACCTAAG 
+                          11269                           10780 
+CTGGGTAT_GACAAT_AATACC_GATGGTTA TATGTGAA_CAATAC_AAACCG_ACCTGAAG 
+                          10552                           10170 
+CAATTCTC_TCAAAG_GAAATC_AGTAATGG GATTGGGA_ACCTTT_TAACCC_AAAGAGGC 
+                           9860                            9714 
+AGAGGTGC_AATACC_AGTGGA_TCCTATAT CTGGGTAT_CCTAAT_TACAGA_GTCTGGAA 
+                           8462                            8460 
+GAGTGTAC_AAGCAC_AAAGAC_ATCAGGGA TATGTGAA_GTTCAC_AAACTC_GGTTAGGG 
+                           5473                            3612 
+AAACTACA_TTAACG_TACAGA_ATATGCAA TAGTCTCT_GACAAT_AAAGTG_TCCTATAT 
+                           2882                            1682 
+AGAAACCA_TCTGTG_AAAGAC_AAACTACA GTAAACAA_ACAAAG_TGAGAA_ATATGGGT 
+                           1543                            1538 
+CACTAACC_TAGCGA_AAGCTC_ACCTGAAG AGAGGTGC_TGAAAG_CACATT_GGAGTAAG 
+                           1532                            1151
+
+hay un salto grande entre las top ~20 células (>1000 UMIs) y el resto. Esto sugiere que las células reales son aproximadamente 20-34.
+
+r
+svg("~/LABMEMBERS/TOBA/knee_plot.svg", width=8, height=6)
+plot(sort(umis_per_cell, decreasing=TRUE), 
+     log="y", 
+     xlab="Cells (ranked by UMIs)", 
+     ylab="UMIs (log scale)", 
+     main="Knee Plot - PIPseq 300 cells",
+     pch=16, cex=0.8)
+abline(h=1000, col="red", lty=2, lwd=1.5)
+abline(h=200, col="blue", lty=2, lwd=1.5)
+abline(v=20, col="darkgreen", lty=2, lwd=1.5)
+legend("topright", 
+       legend=c("1000 UMIs threshold", "200 UMIs threshold", "top 20 cells"), 
+       col=c("red","blue","darkgreen"), lty=2, lwd=1.5)
+dev.off()
+
+# Create Seurat with realistic threshold
+seurat_obj <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 3,
+  min.features = 500
+)
+
+seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+
+svg("~/LABMEMBERS/TOBA/QC_violinplot.svg", width=10, height=6)
+VlnPlot(seurat_obj, 
+        features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), 
+        ncol = 3,
+        pt.size = 0.5)
+dev.off()
+
+seurat_obj
+
+Warning: Feature names cannot have underscores ('_'), replacing with dashes ('-')
+Warning: Default search for "data" layer in "RNA" assay yielded no results; utilizing "counts" layer instead.
+Error in deparse(substitute(e2, env = caller_env(2))) : 
+  'S4SXP': should not happen - please report
+
+# Crear objeto Seurat
+seurat_obj <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 3,
+  min.features = 500
+)
+
+# Calcular porcentaje mitocondrial
+seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+
+# Ver objeto
+seurat_obj
+
+# Violin plot por separado
+svg("~/LABMEMBERS/TOBA/QC_nFeature.svg", width=6, height=5)
+VlnPlot(seurat_obj, features = "nFeature_RNA", pt.size = 0.5)
+dev.off()
+
+svg("~/LABMEMBERS/TOBA/QC_nCount.svg", width=6, height=5)
+VlnPlot(seurat_obj, features = "nCount_RNA", pt.size = 0.5)
+dev.off()
+
+svg("~/LABMEMBERS/TOBA/QC_pctMT.svg", width=6, height=5)
+VlnPlot(seurat_obj, features = "percent.mt", pt.size = 0.5)
+dev.off()
+
+#####################################################################################
+

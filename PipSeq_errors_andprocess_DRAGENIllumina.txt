@@ -1,0 +1,1347 @@
+cd ~/LABMEMBERS/TOBA
+
+# Ver las primeras 8 líneas de R1 (barcode read)
+zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | head -8
+
+# Ver las primeras 8 líneas de R2 (transcriptoma)
+zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | head -8
+
+# Longitud exacta de los reads en R1 y R2
+zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+
+zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+8847396 151
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | awk 'NR%4==2{print length($0)}' | sort | uniq -c | head
+8847396 151
+
+
+R1: 151 bp — contiene barcode + BI + secuencia extra (es más largo de lo necesario, normal)
+R2: 151 bp — transcriptoma, perfecto
+
+
+Estructura de R1 confirmada
+Tomando el primer read de R1:
+GAGTGT  ACACGCAT  CT  AGAGATGC  AT  CTAGAGATGC  AT  CTAGAGATGC  ...
+phase   tier1         tier2         tier3           tier4
+
+
+La estructura estándar PIPseq está confirmada:
+posiciones 0-2:   phase (0-3 bases variables)
+posiciones 0_7:   barcode tier 1
+posiciones 11_16: barcode tier 2  
+posiciones 20_25: barcode tier 3
+posiciones 31_38: barcode tier 4
+posiciones 39_41: Binning Index (BI)
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | head -8
+@A00383:1002:HFHKMDMX2:2:1101:4526:1000 1:N:0:CCATCATT+AGAGGCAA
+GAGTGTACACGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCAGCTAGAGATGCAGCTAGAGATGCATATAGA
++
+F,,:FFFFFFF,FFF:F:F:FF,FFFF,F,FFFFF:FFFFF:F::F,FF,F:FFF,FF:FF,FFF,FFFFF,F,,,FFF,F,FFFFF:F:F:F,FF:,F,::FFF:FF,:,F::FFF,,FF,:F:::,FF,F:,FF,FFFFFF,::,FF,,
+@A00383:1002:HFHKMDMX2:2:1101:7455:1000 1:N:0:CCATCATT+AGAGGCAA
+CATCCGACACATGTGAACCGAGCCAAAGTCGAGGGGAGATGGGAACGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTATATAAATTTAATGTTTTAAAAAAAAACACAAAAGAAAAAAAAAAAAAATAGACACAGAAATAAAAATA
++
+FFFFFF:FFFFFF,:FFFFFFFF,FFFF:F,FFFFFFFF,FFFFFFFF,F,FF:F,:FF:FFFF,FFFFFFFFFFFFF:FF,,,,,,,,,,,,,,,:,,,,,F:,,,:F,:,F,:,,,FFFFFF,,F:,:,,:,,,F,F,,:,,,F,,,,,
+
+
+
+R2 tiene lo esperado
+El segundo read de R2 empieza con TAAGCAGTGGTATCAACGCAGAGT — esa es la secuencia TSO (Template Switch Oligo) típica de PIPseq, 
+que DRAGEN eliminará automáticamente con el trimming.
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | head -8
+@A00383:1002:HFHKMDMX2:2:1101:4526:1000 2:N:0:CCATCATT+AGAGGCAA
+TGCATCTAGAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATCTCTAGATGCATATCTAGATGCATATCTAGATGCATCT
++
+,FFF,FFFFFFFFFF:FF:FF:FFFF:FFFFFF,:FFFFFFFFFFFFFF:FFFFFFF::FF:,FF:FFFFF:F::FF,FFFFFFFFFFFFFFFFFFF,FFF::FFFFFFFFFF:F,:FFFF,F:F,F:FFF:FFFFF,FFFFFFF:,,F,F
+@A00383:1002:HFHKMDMX2:2:1101:7455:1000 2:N:0:CCATCATT+AGAGGCAA
+TAAGCAGTGGTATCAACGCAGAGTGAATGGGCAGATCAACAGGCTTATTAGAAGAATGAACTAAGGTGTCTACCATGATTATTTTTCTAAGCTGGTTGGTTAATAAACAGTACCTGCTCTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
++
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:FFFFFFF:FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+#####################################################################################################################################
+# Ver cuántos reads totales tienes
+echo "Total reads R1:"
+zcat Pipseq_300_cells_S1_L002_R1_001.fastq.gz | awk 'END{print NR/4}'
+8847396
+
+# Confirmar el TSO en R2 (debería aparecer en muchos reads)
+zcat Pipseq_300_cells_S1_L002_R2_001.fastq.gz | awk 'NR%4==2' | grep -c "TAAGCAGTGGTATCAACGCAGAGT"
+3066098
+#######################################################################################################################################
+
+
+Parámetros confirmados para la interfaz
+Campo
+Valor
+Barcode/UMI 
+Source
+read1
+Barcode Position 0_7+11_16+20_25+31_38
+UMI/BI Position 39_41
+PIPseq V Library activado
+RNA Library Type SF  #  SF - Forward, the default. SR - Reverse U - Unstranded 
+Single Cell Number Cells 300Poly A 
+Trimminghard trimming
+############################################################
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ mkdir -p ~/bin
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ curl -sSL https://launch.basespace.illumina.com/CLI/latest/amd64-linux/bs \
+  -o ~/bin/bs
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ chmod +x ~/bin/bs
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs --version
+BaseSpaceCLI 1.7.0 -- built on 2026-01-20 at 17:10
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ bs auth
+bs: command not found
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs auth
+Please go to this URL to authenticate:  https://basespace.illumina.com/oauth/device?code=HMeAj
+Welcome, Maria teresa Lopez
+
+## m.lopezcascales@erasmusmc.nl
+## Silamayaluna3_2
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload sample \
+  --project "Pipseq" \
+  --name "Pipseq-300-cells" \
+  --allow-invalid-readnames \
+  ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I2_001.fastq.gz
+Unknown command `sample'. Please specify one command of: dataset or run
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ls
+correlationplot.svg
+fastq
+gencode.v19.annotation.gtf
+hg19-alt_masked.cnv.hla.methyl_cg.methylated_combined.rna-11-r5.0-1
+hg19-alt_masked.cnv.hla.methyl_cg.methylated_combined.rna-11-r5.0-1.tar.gz
+Pipseq_300_cells_S1_L001_I1_001.fastq.gz
+Pipseq_300_cells_S1_L001_I2_001.fastq.gz
+Pipseq_300_cells_S1_L001_R1_001.fastq.gz
+Pipseq_300_cells_S1_L001_R2_001.fastq.gz
+scriptQCcontrol_SCD_EMC.txt
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload sample --project "Pipseq" --name "Pipseq-300-cells" --allow-invalid-readnames ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I1_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I2_001.fastq.gz
+Unknown command `sample'. Please specify one command of: dataset or run
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload dataset --project "Pipseq" --name "Pipseq-300-cells" --allow-invalid-readnames ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I1_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I2_001.fastq.gz
+ERROR: *** Invalid filename: 'Pipseq_300_cells_S1_L001_R1_001.fastq.gz', rename to match the expected format (SampleName_S1_L001_R1_001.fastq.gz) or use '--skip-invalid-filenames' to ignore this file ***
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ Prueba con --skip-invalid-filenames — el problema es los guiones bajos en el SampleName:
+bash
+
+~/bin/bs upload dataset --project "Pipseq" --name "Pipseq-300-cells" --skip-invalid-
+Prueba: command not found
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ Prueba con --skip-invalid-filenames — el problema es los guiones bajos en el SampleName:
+bash
+
+~/bin/bs upload dataset --project "Pipseq" --name "Pipseq-300-cells" --skip-invalid-
+Prueba: command not found
+bash: lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$: No such file or directory
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload dataset --project "Pipseq" --name "Pipseq-300-cells" --skip-invalid-filenames ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I1_001.fastq.gz ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_I2_001.fastq.gz
+WARNING: Invalid filename: 'Pipseq_300_cells_S1_L001_R1_001.fastq.gz', rename to match the expected format (SampleName_S1_L001_R1_001.fastq.gz) or use '--skip-invalid-filenames' to ignore this file !
+WARNING: Invalid filename: 'Pipseq_300_cells_S1_L001_R2_001.fastq.gz', rename to match the expected format (SampleName_S1_L001_R1_001.fastq.gz) or use '--skip-invalid-filenames' to ignore this file !
+WARNING: Invalid filename: 'Pipseq_300_cells_S1_L001_I1_001.fastq.gz', rename to match the expected format (SampleName_S1_L001_R1_001.fastq.gz) or use '--skip-invalid-filenames' to ignore this file !
+WARNING: Invalid filename: 'Pipseq_300_cells_S1_L001_I2_001.fastq.gz', rename to match the expected format (SampleName_S1_L001_R1_001.fastq.gz) or use '--skip-invalid-filenames' to ignore this file !
+ERROR: *** nothing found to upload ***
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ln -s Pipseq_300_cells_S1_L001_R1_001.fastq.gz Pipseq-300-cells_S1_L001_R1_001.fastq.gz
+ln -s Pipseq_300_cells_S1_L001_R2_001.fastq.gz Pipseq-300-cells_S1_L001_R2_001.fastq.gz
+ln -s Pipseq_300_cells_S1_L001_I1_001.fastq.gz Pipseq-300-cells_S1_L001_I1_001.fastq.gz
+ln -s Pipseq_300_cells_S1_L001_I2_001.fastq.gz Pipseq-300-cells_S1_L001_I2_001.fastq.gz
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload dataset \
+  --project "Pipseq" \
+  --name "Pipseq-300-cells" \
+  --allow-invalid-readnames \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R2_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_I1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_I2_001.fastq.gz
+ERROR: *** Invalid filename: 'Pipseq-300-cells_S1_L001_I1_001.fastq.gz', rename to match the expected format (SampleName_S1_L001_R1_001.fastq.gz) or use '--skip-invalid-filenames' to ignore this file ***
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload dataset \
+  --project "Pipseq" \
+  --name "Pipseq-300-cells" \
+  --allow-invalid-readnames \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R2_001.fastq.gz
+ERROR: *** NotFound: Project id 'Pipseq' doesn't exist ***
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs list projects
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs create project --name "Pipseq"
++--------+-----------+-----------+--------------------------------------+
+|  Name  |    Id     | TotalSize |             DateCreated              |
++--------+-----------+-----------+--------------------------------------+
+| Pipseq | 499645146 | 0         | 2026-04-30 10:01:00.040247 +0000 UTC |
++--------+-----------+-----------+--------------------------------------+
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload dataset \
+  --project "Pipseq" \
+  --name "Pipseq-300-cells" \
+  --allow-invalid-readnames \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R2_001.fastq.gz
+ERROR: *** NotFound: Project id 'Pipseq' doesn't exist ***
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs upload dataset \
+  --project 499645146 \
+  --name "Pipseq-300-cells" \
+  --allow-invalid-readnames \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R1_001.fastq.gz \
+  ~/LABMEMBERS/TOBA/Pipseq-300-cells_S1_L001_R2_001.fastq.gz
+Creating sample: Pipseq-300-cells
+Pipseq-300-cells_S1_L001_R1_001.fastq.gz  4.00 KiB / 644.31 MiB    0.00% 1d3h37m2Pipseq-300-cells_S1_L001_R1_001.fastq.gz  4.00 KiB / 644.31 MiB    0.00% 1d3h37m2Pipseq-300-cells_S1_L001_R1_001.fastq.gz  286.42 MiB / 644.31 MiB   44.45% 00m24s
+Pipseq-300-cells_S1_L001_R1_001.fastq.gz  290.04 MiB / 644.31 MiB   45.02% 00m24s
+Pipseq-300-cells_S1_L001_R1_001.fastq.gz  294.77 MiB / 644.31 MiB   45.75% 00m23s
+Pipseq-300-cells_S1_L001_R1_001.fastq.gz  298.72 MiB / 644.31 MiB   46.36% 00m23s
+Pipseq-300-cells_S1_L001_R1_001.fastq.gz  302.52 MiB / 644.31 MiB   46.95% 00m22s
+Pipseq-300-cells_S1_L001_R1_001.fastq.gz  644.31 MiB / 644.31 MiB [========================================================] 100.00%
+Pipseq-300-cells_S1_L001_R2_001.fastq.gz  645.93 MiB / 645.93 MiB [========================================================] 100.00%
+
+
+Ve a https://euc1.sh.basespace.illumina.com
+Apps (menú superior) → busca DRAGEN Single Cell RNA
+Selecciona la app → Launch
+En Samples, selecciona Pipseq-300-cells
+Configura los parámetros que ya determinamos:
+
+CampoValorReference genomehg19PIPseq V Library activadoSingle Cell Number Cells300Poly A TrimmingNoneRNA Library TypeSF
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs launch application --id 5306301 --help
+Usage:
+  bs [OPTIONS] launch application [application-OPTIONS]
+
+Launch allows you to submit jobs.
+
+Launching an application requires a token with scope "START APPLICATIONS".
+
+Application Options:
+  -V, --version                              Display version
+      --legal-notices                        Display legal notices
+
+Logging Options:
+  -v, --verbose                              Increase verbosity (additive)
+  -q, --quiet                                Only print errors (overrides verbosity)
+      --log=                                 Path to standard logging destination (if given, captures both STDOUT and STDERR with
+                                             timestamps)
+
+Output Options:
+      --stdout=                              Standard Output destination, "path/to/file" or "-" for system's <STDOUT> (default: -)
+      --stderr=                              Standard Error destination, "path/to/file" or "-" for system's <STDERR> (default: -)
+
+BaseSpace Connection Options:
+  -c, --config=                              Use this BaseSpaceCLI configuration
+      --api-server=                          BaseSpace API hostname [$BASESPACE_API_SERVER]
+      --access-token=                        Manual BaseSpace API access token [$BASESPACE_ACCESS_TOKEN]
+      --retry                                Retry failed calls 5 times (with backoff). This option is deprecated as retry is now
+                                             always enabled.
+
+Help Options:
+  -h, --help                                 Show this help message
+
+[application command options]
+          --app-version=                     Three-part app version (e.g. 1.0.0). Currently only used when launching an application.
+          --category=                        Filter by application category (e.g Workflow). Currently only used when listing
+                                             applications.
+      -l, --appsession-label=                A label for the appsession
+      -s, --status=                          Starting StatusSummary (default: CLI Launch)
+          --nostart                          Turn off autostart
+          --list                             List available options for this app
+          --no-defaults                      Do not automatically set default values (warning: may lead to unexpected results)
+          --option-help=                     Show the help text for a given launch option (where available)
+      -o, --option=                          Set optional variables for app launch in the form name:value
+
+    Entity Options:
+      -n, --name=                            Name of entity
+      -i, --id=                              ID of entity
+
+    Encoder Options:
+      -f, --format=[yaml|json|xml|csv|table] Output encoder to use (default: table)
+      -F, --field=                           Fields to report (multiple parameters allowed)
+          --terse                            Only print IDs, if available (same as --template='{{.Id}}')
+          --group                            Template items as group
+          --count                            Print number of items
+          --template=                        Generic Go-template way to specify fields
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs list applications | grep -i dragen
+| DRAGEN PopGen                              | 16992976 | 4.3.6         |
+| DRAGEN Differential Expression             | 17098081 | 4.3.7         |
+| DRAGEN Germline Enrichment from BCLs       | 17683666 | 4.4.4         |
+| DRAGEN Microbial Amplicon                  | 17702685 | 1.1.0         |
+| DRAGEN Amplicon                            | 17761744 | 4.4.4001      |
+| DRAGEN Microbial Enrichment Plus           | 17841824 | 1.1.1         |
+| DRAGEN ILMN cfDNA Prep with Enrichment     | 17940923 | 4.0.3001      |
+| Dragen Joint Genotyping Pipeline           | 18050032 | 4.3.6001      |
+| DRAGEN miRNA                               | 18066048 | 1.0.0         |
+| DRAGEN Imputation                          | 18137119 | 4.3.6001      |
+| DRAGEN 16S Plus                            | 18147129 | 1.1.7         |
+| DRAGEN Metagenomics Pipeline               | 18174156 | 3.7.0         |
+| DRAGEN Baseline Builder                    | 18247229 | 4.4.6000      |
+| DRAGEN Germline                            | 18258240 | 4.4.6001      |
+| DRAGEN Methylation Pipeline                | 18259241 | 4.4.6000      |
+| DRAGEN Small Whole Genome Sequencing       | 18260242 | 4.4.6000      |
+| DRAGEN Library QC                          | 18271253 | 4.4.6000      |
+| DRAGEN Pangenome VCF Builder               | 18272254 | 5.0.0         |
+| DRAGEN Pangenome Reference Builder         | 18274256 | 4.4.6000      |
+| DRAGEN Single Cell RNA                     | 18275257 | 4.4.6000      |
+| DRAGEN RNA                                 | 18414396 | 4.4.6001      |
+| DRAGEN FASTQ Toolkit                       | 18462444 | 2.0.3         |
+| DRAGEN Reference Builder                   | 18468450 | 4.4.6002      |
+| DRAGEN Somatic                             | 18638620 | 4.4.6001      |
+| DRAGEN Enrichment                          | 18652634 | 4.4.6001      |
+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs launch application --id 18275257 --list
++-----------------------------------------------------+----------------+----------------------------------------------------+-------------------------+-------------+----------+
+|                       Option                        |      Type      |                      Choices                       |         Default         | Multiselect | Required |
++-----------------------------------------------------+----------------+----------------------------------------------------+-------------------------+-------------+----------+
+| app-session-name                                    | TextBox        | <String>                                           | Example [LocalDateTime] | false       | true     |
+| project-id                                          | ProjectChooser | <Project>                                          |                         | false       | true     |
+| fastqs                                              | SampleChooser  | <Sample>                                           |                         | true        | true     |
+| ICAPipelineParameter__reference                     | Select         | hg19_alt_masked_v5, hg19_alt_masked_graph_v5,      | hg38_alt_masked_v5      | false       | false    |
+|                                                     |                | hg38_alt_masked_v5, hg38_alt_masked_graph_v5,      |                         |             |          |
+|                                                     |                | hs37d5_alt_masked_v5, hs37d5_alt_masked_graph_v5,  |                         |             |          |
+|                                                     |                | hg38_mm39_v5, mm10_v5, mm39_v5, rn6_rna_v5, custom |                         |             |          |
+| ref_tar                                             | FileChooser    | <File>                                             |                         | false       | false    |
+| annotation_file                                     | FileChooser    | <File>                                             |                         | false       | false    |
+| ICAPipelineParameter__output_format                 | Select         | BAM, CRAMv3.0, CRAMv3.1, None                      | BAM                     | false       | false    |
+| ICAPipelineParameter__library_kit                   | Select         | custom, pipseq-kit, scrna-kit1, scrna-kit2,        | pipseq-kit              | false       | false    |
+|                                                     |                | scrna-kit3, scrna-kit4, scrna-kit5, scrna-kit6     |                         |             |          |
+| ICAPipelineParameter__scrna_barcode_position        | TextBox        | <String>                                           | 0_7+11_16+20_25+31_38   | false       | true     |
+| ICAPipelineParameter__scrna_umi_position            | TextBox        | <String>                                           | 39_41                   | false       | true     |
+| ICAPipelineParameter__barcode_read                  | Select         | read1, read2                                       | read1                   | false       | false    |
+| ICAPipelineParameter__umi_source                    | Select         | qname, barcode-read                                | barcode-read            | false       | false    |
+| scrna_barcode_sequence_list                         | FileChooser    | <File>                                             |                         | false       | false    |
+| ICAPipelineParameter__rna_library_type              | Select         | SF, SR, U                                          | SF                      | false       | false    |
+| ICAPipelineParameter__poly_a_trimming               | Select         | none, soft, hard                                   | none                    | false       | false    |
+| ICAPipelineParameter__samples_per_node              | Numeric        | <Number>                                           | 1                       | false       | false    |
+| basespace-labs-disclaimer                           | CheckBox       | Accepted                                           |                         | false       | true     |
+| demux-method                                        | Select         | 0, 1, 2                                            | 0                       | false       | false    |
+| scrna_demux_sample_vcf                              | FileChooser    | <File>                                             |                         | false       | true     |
+| scrna_demux_reference_vcf                           | FileChooser    | <File>                                             |                         | false       | true     |
+| ICAPipelineParameter__scrna_demux_number_samples    | Numeric        | <Number>                                           | <unknown>               | false       | true     |
+| ICAPipelineParameter__scrna_demux_detect_doublets_1 | CheckBox       | 1                                                  |                         | false       | false    |
+| enable-cell-hashing-feature-counting                | CheckBox       | 1, 2                                               |                         | false       | false    |
+| ICAPipelineParameter__scrna_feature_barcode_r2umi   | TextBox        | <String>                                           | <unknown>               | false       | false    |
+| scrna_cell_hashing_reference                        | FileChooser    | <File>                                             |                         | false       | true     |
+| ICAPipelineParameter__scrna_demux_detect_doublets_2 | CheckBox       | 1                                                  |                         | false       | false    |
+| scrna_feature_barcode_reference                     | FileChooser    | <File>                                             |                         | false       | true     |
+| ICAPipelineParameter__single_cell_number_cells      | Numeric        | <Number>                                           | <unknown>               | false       | false    |
+| ICAPipelineParameter__single_cell_threshold         | Select         | ratio, inflection, fixed                           | ratio                   | false       | false    |
+| ICAPipelineParameter__dragen_scratch_size           | TextBox        | <String>                                           | 2TiB                    | false       | false    |
+| commandline-disclaimer                              | CheckBox       | true                                               |                         | false       | false    |
+| ICAPipelineParameter__additional_args               | TextBox        | <String>                                           | <unknown>               | false       | false    |
+| additional_files                                    | FileChooser    | <File>                                             |                         | true        | false    |
++-----------------------------------------------------+----------------+----------------------------------------------------+-------------------------+-------------+----------+
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ~/bin/bs launch application --id 18275257 \
+  -o "app-session-name:PIPseq-300-cells-analysis" \
+  -o "project-id:499645146" \
+  -o "fastqs:832369538" \
+  -o "ICAPipelineParameter__reference:hg19_alt_masked_v5" \
+  -o "ICAPipelineParameter__library_kit:pipseq-kit" \
+  -o "ICAPipelineParameter__scrna_barcode_position:0_7+11_16+20_25+31_38" \
+  -o "ICAPipelineParameter__scrna_umi_position:39_41" \
+  -o "ICAPipelineParameter__barcode_read:read1" \
+  -o "ICAPipelineParameter__rna_library_type:SF" \
+  -o "ICAPipelineParameter__poly_a_trimming:none" \
+  -o "ICAPipelineParameter__single_cell_number_cells:300" \
+  -o "ICAPipelineParameter__single_cell_threshold:ratio" \
+  -o "ICAPipelineParameter__output_format:BAM" \
+  -o "basespace-labs-disclaimer:Accepted" \
+  -o "commandline-disclaimer:true"
+ERROR: *** BASESPACE.APIAPPLICATIONS.UNSIGNED_LICENSE_PREVENTS_API_APP_LAUNCH: You need to sign the license agreement associated with this application before you can launch it. Please visit the application details page on the Sequence Hub website to accept the license: https://basespace.illumina.com/apps/18275257 ***
+
+
+
+################################################################################################################################################ 
+
+Only Biosamples containing FASTQ datasets with no failures can be used in this app. Biosamples that meet this criteria are displayed below; any others have been filtered out.
+Some Biosamples may have been used with multiple library kits.
+Some applications require FASTQ files that adhere to the strict Illumina FASTQ standard in order to be consumed.
+
+
+
+# Modificar header de R1: cambiar CCATCATT+AGAGGCAA → 1
+zcat Pipseq-300-cells_S1_L001_R1_001.fastq.gz | \
+  awk 'NR%4==1{gsub(/:[A-Z]+\+[A-Z]+$/, ":1")} {print}' | \
+  gzip > Pipseq-300-cells_S1_L001_R1_001_fixed.fastq.gz
+
+# Modificar header de R2: cambiar CCATCATT+AGAGGCAA → 1  
+zcat Pipseq-300-cells_S1_L001_R2_001.fastq.gz | \
+  awk 'NR%4==1{gsub(/:[A-Z]+\+[A-Z]+$/, ":1")} {print}' | \
+  gzip > Pipseq-300-cells_S1_L001_R2_001_fixed.fastq.gz
+
+# Verificar que el header quedó bien
+zcat Pipseq-300-cells_S1_L001_R1_001_fixed.fastq.gz | head -2
+@A00383:1002:HFHKMDMX2:2:1101:4526:1000 1:N:0:1
+GAGTGTACACGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCATCTAGAGATGCAGCTAGAGATGCAGCTAGAGATGCATATAGA
+
+
+The application can't continue because the selected biosample/library prep kit combination for biosample Pipseq-300-cells is locked. 
+This is because the FASTQ datasets for the selected library prep kit may contain data from multiple sources.
+
+Review the FASTQ datasets for the selected library prep kit to ensure accurate data aggregation, and then unlock the biosample by selecting Status > Unlock > Biosample in the action toolbar. 
+If the biosample contains datasets that should not be included, change their status to QC Failed first and then unlock the biosample. Start a new analysis once the biosample(s) have been unlocked.
+
+###############################################################################################################################################3
+
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ free -h
+nproc
+               total        used        free      shared  buff/cache   available
+Mem:           251Gi       186Gi       2,1Gi       1,4Gi        63Gi        68Gi
+Swap:          2,0Gi       1,7Gi       294Mi
+64
+
+
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc1.tsv -O tier1.txt
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc2.tsv -O tier2.txt
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc3.tsv -O tier3.txt
+wget https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc4.tsv -O tier4.txt
+
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 185.199.108.133, 185.199.109.133, 185.199.111.133, ...
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|185.199.108.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 864 [text/plain]
+Saving to: ‘tier1.txt’
+
+tier1.txt                           100%[=================================================================>]     864  --.-KB/s    in 0s      
+
+2026-04-30 15:27:39 (69,4 MB/s) - ‘tier1.txt’ saved [864/864]
+
+--2026-04-30 15:27:39--  https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc2.tsv
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 185.199.109.133, 185.199.111.133, 185.199.108.133, ...
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|185.199.109.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 672 [text/plain]
+Saving to: ‘tier2.txt’
+
+tier2.txt                           100%[=================================================================>]     672  --.-KB/s    in 0s      
+
+2026-04-30 15:27:39 (45,3 MB/s) - ‘tier2.txt’ saved [672/672]
+
+--2026-04-30 15:27:39--  https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc3.tsv
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 185.199.109.133, 185.199.111.133, 185.199.108.133, ...
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|185.199.109.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 672 [text/plain]
+Saving to: ‘tier3.txt’
+
+tier3.txt                           100%[=================================================================>]     672  --.-KB/s    in 0s      
+
+2026-04-30 15:27:39 (48,9 MB/s) - ‘tier3.txt’ saved [672/672]
+
+--2026-04-30 15:27:39--  https://raw.githubusercontent.com/noamteyssier/pipspeak/main/data/barcodes_v3/fb_v3_bc4.tsv
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 185.199.110.133, 185.199.111.133, 185.199.109.133, ...
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|185.199.110.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 864 [text/plain]
+Saving to: ‘tier4.txt’
+
+tier4.txt                           100%[=================================================================>]     864  --.-KB/s    in 0s      
+
+2026-04-30 15:27:40 (74,7 MB/s) - ‘tier4.txt’ saved [864/864]
+
+
+#############################################################################################################
+STAR \
+  --soloType CB_UMI_Complex \
+  --readFilesIn \
+    ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz \
+    ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz \
+  --readFilesCommand zcat \
+  --genomeDir ~/LABMEMBERS/TOBA/star_index_hg19 \
+  --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 \
+  --soloUMIposition 0_39_0_41 \
+  --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt \
+  --soloCBmatchWLtype Exact \
+  --soloFeatures Gene \
+  --outSAMtype BAM SortedByCoordinate \
+  --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM \
+  --runThreadN 32 \
+  --outFileNamePrefix ~/LABMEMBERS/TOBA/output/Pipseq_300_
+  
+  
+  BAMoutput.cpp:27:BAMoutput: exiting because of *OUTPUT FILE* error: could not create output file /home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300__STARtmp//BAMsort/19/42
+SOLUTION: check that the path exists and you have write permission for this file. Also check ulimit -n and increase it to allow more open files.
+
+Apr 30 15:29:38 ...... FATAL ERROR, exiting
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ ulimit -n 300000
+lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA$ STAR   --soloType CB_UMI_Complex   --readFilesIn     ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz     ~/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz   --readFilesCommand zcat   --genomeDir ~/LABMEMBERS/TOBA/star_index_hg19   --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38   --soloUMIposition 0_39_0_41   --soloCBwhitelist ~/LABMEMBERS/TOBA/tier1.txt ~/LABMEMBERS/TOBA/tier2.txt ~/LABMEMBERS/TOBA/tier3.txt ~/LABMEMBERS/TOBA/tier4.txt   --soloCBmatchWLtype Exact   --soloFeatures Gene   --outSAMtype BAM SortedByCoordinate   --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM   --runThreadN 32   --outFileNamePrefix ~/LABMEMBERS/TOBA/output/Pipseq_300_
+	/usr/lib/rna-star/bin/STAR-avx2 --soloType CB_UMI_Complex --readFilesIn /home/lopez_cascales/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R2_001.fastq.gz /home/lopez_cascales/LABMEMBERS/TOBA/Pipseq_300_cells_S1_L001_R1_001.fastq.gz --readFilesCommand zcat --genomeDir /home/lopez_cascales/LABMEMBERS/TOBA/star_index_hg19 --soloCBposition 0_0_0_7 0_11_0_16 0_20_0_25 0_31_0_38 --soloUMIposition 0_39_0_41 --soloCBwhitelist /home/lopez_cascales/LABMEMBERS/TOBA/tier1.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier2.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier3.txt /home/lopez_cascales/LABMEMBERS/TOBA/tier4.txt --soloCBmatchWLtype Exact --soloFeatures Gene --outSAMtype BAM SortedByCoordinate --outSAMattributes NH HI nM AS CR UR CB UB GX GN sS sQ sM --runThreadN 32 --outFileNamePrefix /home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300_
+	STAR version: 2.7.10a   compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Apr 30 15:31:40 ..... started STAR run
+Apr 30 15:31:52 ..... loading genome
+
+
+	STAR version: 2.7.10a   compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Apr 30 15:31:40 ..... started STAR run
+Apr 30 15:31:52 ..... loading genome
+Apr 30 15:32:19 ..... started mapping
+Apr 30 15:32:56 ..... finished mapping
+Apr 30 15:32:59 ..... started Solo counting
+Apr 30 15:33:05 ..... finished Solo counting
+Apr 30 15:33:05 ..... started sorting BAM
+Apr 30 15:33:29 ..... finished successfully
+
+
+                                 Started job on |	Apr 30 15:31:40
+                             Started mapping on |	Apr 30 15:32:19
+                                    Finished on |	Apr 30 15:33:29
+       Mapping speed, Million of reads per hour |	455.01
+
+                          Number of input reads |	8847396
+                      Average input read length |	151
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	5872876
+                        Uniquely mapped reads % |	66.38%
+                          Average mapped length |	135.05
+                       Number of splices: Total |	1920512
+            Number of splices: Annotated (sjdb) |	1865312
+                       Number of splices: GT/AG |	1879694
+                       Number of splices: GC/AG |	6500
+                       Number of splices: AT/AC |	573
+               Number of splices: Non-canonical |	33745
+                      Mismatch rate per base, % |	0.67%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.64
+                        Insertion rate per base |	0.01%
+                       Insertion average length |	1.42
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	455059
+             % of reads mapped to multiple loci |	5.14%
+        Number of reads mapped to too many loci |	4228
+             % of reads mapped to too many loci |	0.05%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	2513370
+                 % of reads unmapped: too short |	28.41%
+                Number of reads unmapped: other |	1863
+                     % of reads unmapped: other |	0.02%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
+#########################################################################################################
+cd /home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300_Solo.out/Gene/filtered/
+gzip -k barcodes.tsv
+gzip -k features.tsv
+gzip -k matrix.mtx
+
+library(Seurat)
+library(Matrix)
+
+data <- Read10X(
+  data.dir = "/home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300_Solo.out/Gene/filtered/"
+)
+
+dim(data) 
+[1] 57820   285
+
+7,820 genes x 285 células. Perfecto, exactamente lo esperado para ~300 células.
+
+# Crear objeto Seurat
+seurat_obj <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 3,
+  min.features = 200
+)
+
+seurat_obj
+
+# QC
+seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+
+# Ver métricas QC
+VlnPlot(seurat_obj, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
+
+# Filtrar células de baja calidad
+seurat_obj <- subset(seurat_obj, 
+  subset = nFeature_RNA > 200 & 
+           nFeature_RNA < 6000 & 
+           percent.mt < 20
+)
+
+seurat_obj
+
+summary(colSums(data > 0))  # genes por célula
+summary(colSums(data))       # UMIs por célula
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   27.0    33.0    42.0   361.5    74.0  7017.0 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   30.0    35.0    44.0   594.4    82.0 14048.0 
+
+El problema es claro — la mayoría de células tienen muy pocos genes (mediana de 42 genes por célula). 
+Solo unas pocas células tienen muchos genes (máximo 7017). 
+Esto es una distribución muy sesgada típica de cuando los barcodes no están bien filtrados.
+
+
+# Ver cuántas células tienen más de X genes
+table(cut(colSums(data > 0), breaks=c(0, 100, 200, 500, 1000, 2000, 5000, 10000)))
+
+# Plot de codos (knee plot)
+plot(sort(colSums(data), decreasing=TRUE), 
+     log="y", 
+     xlab="Células (ordenadas)", 
+     ylab="UMIs (log)", 
+     main="Knee plot")
+abline(h=200, col="red", lty=2)
+
+# Crear Seurat con umbral muy bajo para ver todas las células
+seurat_obj2 <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 1,
+  min.features = 50
+)
+seurat_obj2
+Warning: Feature names cannot have underscores ('_'), replacing with dashes ('-')
+An object of class Seurat 
+12128 features across 110 samples within 1 assay 
+Active assay: RNA (12128 features, 0 variable features)
+ 1 layer present: counts
+
+
+
+svg("~/LABMEMBERS/TOBA/knee_plot.svg", width=8, height=6)
+plot(sort(colSums(data), decreasing=TRUE), 
+     log="y", 
+     xlab="Células (ordenadas)", 
+     ylab="UMIs (log)", 
+     main="Knee plot - PIPseq 300 cells")
+abline(h=200, col="red", lty=2)
+abline(h=100, col="blue", lty=2)
+legend("topright", legend=c("umbral 200 UMIs", "umbral 100 UMIs"), 
+       col=c("red","blue"), lty=2)
+dev.off()
+
+# Distribución genes por célula en SVG
+svg("~/LABMEMBERS/TOBA/genes_per_cell.svg", width=8, height=6)
+hist(colSums(data > 0), 
+     breaks=50,
+     xlab="Genes por célula", 
+     ylab="Frecuencia",
+     main="Distribución de genes por célula")
+abline(v=200, col="red", lty=2)
+dev.off()
+
+cat("Archivos guardados en ~/LABMEMBERS/TOBA/\n")
+
+
+# Estadísticas detalladas
+genes_per_cell <- colSums(data > 0)
+umis_per_cell <- colSums(data)
+
+cat("=== Genes por célula ===\n")
+cat("Células con >1000 genes:", sum(genes_per_cell > 1000), "\n")
+cat("Células con >500 genes:", sum(genes_per_cell > 500), "\n")
+cat("Células con >200 genes:", sum(genes_per_cell > 200), "\n")
+cat("Células con >100 genes:", sum(genes_per_cell > 100), "\n")
+cat("Células con >50 genes:", sum(genes_per_cell > 50), "\n")
+
+cat("\n=== UMIs por célula ===\n")
+cat("Células con >1000 UMIs:", sum(umis_per_cell > 1000), "\n")
+cat("Células con >500 UMIs:", sum(umis_per_cell > 500), "\n")
+cat("Células con >200 UMIs:", sum(umis_per_cell > 200), "\n")
+cat("Células con >100 UMIs:", sum(umis_per_cell > 100), "\n")
+
+cat("\nTop 20 células por UMIs:\n")
+sort(umis_per_cell, decreasing=TRUE)[1:20]
+
+=== Genes por célula ===
+Células con >1000 genes: 19 
+Células con >500 genes: 22 
+Células con >200 genes: 34 
+Células con >100 genes: 53 
+Células con >50 genes: 109 
+
+=== UMIs por célula ===
+Células con >1000 UMIs: 20 
+Células con >500 UMIs: 22 
+Células con >200 UMIs: 37 
+Células con >100 UMIs: 56 
+
+Top 20 células por UMIs:
+CTGGGTAT_AAACCG_GTGATC_CAAGGGTT GTGTCACC_TGGGTT_GTAGAG_CCTATTTA 
+                          14048                           12775 
+CCTACGCT_ACTTCC_TAACCC_GTCAGGTT AAAGAGGC_GCTCTT_TATTGG_CCTTTACA 
+                          12115                           12024 
+GTGAACTC_GTGATC_ATGTTG_AACAAATG CACTAACC_GAAATC_ACAACC_TACCTAAG 
+                          11269                           10780 
+CTGGGTAT_GACAAT_AATACC_GATGGTTA TATGTGAA_CAATAC_AAACCG_ACCTGAAG 
+                          10552                           10170 
+CAATTCTC_TCAAAG_GAAATC_AGTAATGG GATTGGGA_ACCTTT_TAACCC_AAAGAGGC 
+                           9860                            9714 
+AGAGGTGC_AATACC_AGTGGA_TCCTATAT CTGGGTAT_CCTAAT_TACAGA_GTCTGGAA 
+                           8462                            8460 
+GAGTGTAC_AAGCAC_AAAGAC_ATCAGGGA TATGTGAA_GTTCAC_AAACTC_GGTTAGGG 
+                           5473                            3612 
+AAACTACA_TTAACG_TACAGA_ATATGCAA TAGTCTCT_GACAAT_AAAGTG_TCCTATAT 
+                           2882                            1682 
+AGAAACCA_TCTGTG_AAAGAC_AAACTACA GTAAACAA_ACAAAG_TGAGAA_ATATGGGT 
+                           1543                            1538 
+CACTAACC_TAGCGA_AAGCTC_ACCTGAAG AGAGGTGC_TGAAAG_CACATT_GGAGTAAG 
+                           1532                            1151 
+
+La distribución > hay un salto grande entre las top ~20 células (>1000 UMIs) y el resto. 
+Esto sugiere que las células reales son aproximadamente 20-34.
+#######################################################################################################################
+
+svg("~/LABMEMBERS/TOBA/knee_plot.svg", width=8, height=6)
+plot(sort(umis_per_cell, decreasing=TRUE), 
+     log="y", 
+     xlab="Cells (ranked by UMIs)", 
+     ylab="UMIs (log scale)", 
+     main="Knee Plot - PIPseq 300 cells",
+     pch=16, cex=0.8)
+abline(h=1000, col="red", lty=2, lwd=1.5)
+abline(h=200, col="blue", lty=2, lwd=1.5)
+abline(v=20, col="darkgreen", lty=2, lwd=1.5)
+legend("topright", 
+       legend=c("1000 UMIs threshold", "200 UMIs threshold", "top 20 cells"), 
+       col=c("red","blue","darkgreen"), lty=2, lwd=1.5)
+dev.off()
+
+# Create Seurat with realistic threshold
+seurat_obj <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 3,
+  min.features = 500
+)
+
+seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+
+svg("~/LABMEMBERS/TOBA/QC_violinplot.svg", width=10, height=6)
+VlnPlot(seurat_obj, 
+        features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), 
+        ncol = 3,
+        pt.size = 0.5)
+dev.off()
+
+seurat_obj
+
+Warning: Feature names cannot have underscores ('_'), replacing with dashes ('-')
+Warning: Default search for "data" layer in "RNA" assay yielded no results; utilizing "counts" layer instead.
+Error in deparse(substitute(e2, env = caller_env(2))) : 
+  'S4SXP': should not happen - please report
+  
+  
+  # Crear objeto Seurat
+seurat_obj <- CreateSeuratObject(
+  counts = data,
+  project = "PIPseq_300",
+  min.cells = 3,
+  min.features = 500
+)
+
+# Calcular porcentaje mitocondrial
+seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+
+# Ver objeto
+seurat_obj
+seurat_obj
+An object of class Seurat 
+9065 features across 22 samples within 1 assay 
+Active assay: RNA (9065 features, 0 variable features)
+ 1 layer present: counts
+
+
+# Violin plot por separado
+svg("~/LABMEMBERS/TOBA/QC_nFeature.svg", width=6, height=5)
+VlnPlot(seurat_obj, features = "nFeature_RNA", pt.size = 0.5)
+dev.off()
+
+svg("~/LABMEMBERS/TOBA/QC_nCount.svg", width=6, height=5)
+VlnPlot(seurat_obj, features = "nCount_RNA", pt.size = 0.5)
+dev.off()
+
+svg("~/LABMEMBERS/TOBA/QC_pctMT.svg", width=6, height=5)
+VlnPlot(seurat_obj, features = "percent.mt", pt.size = 0.5)
+dev.off()
+
+######################################################################################
+
+
+library(ggplot2)
+library(dplyr)
+
+# Add PIPseq data to comparison
+qc_data_PIPseq <- data.frame(
+  nCount_RNA = seurat_obj$nCount_RNA,
+  nFeature_RNA = seurat_obj$nFeature_RNA,
+  perc.mito = seurat_obj$percent.mt,
+  condition = "PIPseq"
+)
+
+
+# Combine all three conditions
+qc_data_all <- rbind(qc_data_SCD, qc_data_FLASH, qc_data_PIPseq)
+
+# Summary stats
+summary_all <- qc_data_all %>%
+  group_by(condition) %>%
+  summarise(
+    n_cells = n(),
+    median_umis = median(nCount_RNA),
+    median_genes = median(nFeature_RNA),
+    median_mito = median(perc.mito)
+  )
+print(summary_all)
+
+# UMIs per cell - violin plot
+svg("~/LABMEMBERS/TOBA/QC_UMIs_comparison.svg", width=8, height=6)
+ggplot(qc_data_all, aes(x=condition, y=nCount_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=0.8, alpha=0.5) +
+  scale_y_log10() +
+  labs(title="Total UMIs per Cell by Technology",
+       x="Technology", y="Total UMIs (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# Genes per cell
+svg("~/LABMEMBERS/TOBA/QC_genes_comparison.svg", width=8, height=6)
+ggplot(qc_data_all, aes(x=condition, y=nFeature_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=0.8, alpha=0.5) +
+  scale_y_log10() +
+  labs(title="Genes Detected per Cell by Technology",
+       x="Technology", y="Genes per Cell (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# Mitochondrial %
+svg("~/LABMEMBERS/TOBA/QC_mito_comparison.svg", width=8, height=6)
+ggplot(qc_data_all, aes(x=condition, y=perc.mito, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=0.8, alpha=0.5) +
+  labs(title="% Mitochondrial UMIs per Cell by Technology",
+       x="Technology", y="% Mitochondrial UMIs") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+
+
+SO_U2OS_SCD <- readRDS("seuratobject_SCD_U2OS_plate240.rds")
+> SO_U2OS_SCD$perc.mito <- PercentageFeatureSet(SO_U2OS_SCD, pattern = "^MT\\.")
+head(SO_U2OS_SCD)
+                orig.ident nCount_RNA nFeature_RNA  perc.mito
+U2OS_240_Tag_1        U2OS        657          430 24.3531202
+U2OS_240_Tag_2        U2OS        349          255 22.0630372
+U2OS_240_Tag_3        U2OS      16330         5523  4.3478261
+U2OS_240_Tag_4        U2OS      17201         5497  4.3078891
+U2OS_240_Tag_5        U2OS      17605         6160  3.6807725
+U2OS_240_Tag_6        U2OS      56273         9671  0.5686564
+U2OS_240_Tag_7        U2OS      17477         5595  3.5360760
+U2OS_240_Tag_8        U2OS      11514         4280  6.2445718
+U2OS_240_Tag_9        U2OS        675          462 20.2962963
+U2OS_240_Tag_10       U2OS      28156         7222  2.0670550
+> library(ggplot2)
+library(dplyr)
+
+# QC data from SCD
+qc_data_SCD <- SO_U2OS_SCD@meta.data[, c("nCount_RNA", "nFeature_RNA", "perc.mito")]
+qc_data_SCD$condition <- "SORTseq"
+
+# QC data from PIPseq
+qc_data_PIPseq <- data.frame(
+  nCount_RNA = seurat_obj$nCount_RNA,
+  nFeature_RNA = seurat_obj$nFeature_RNA,
+  perc.mito = seurat_obj$percent.mt,
+  condition = "PIPseq"
+)
+
+# Combine
+qc_data_all <- rbind(qc_data_SCD, qc_data_PIPseq)
+
+# Summary stats
+summary_all <- qc_data_all %>%
+  group_by(condition) %>%
+  summarise(
+    n_cells = n(),
+    median_umis = median(nCount_RNA),
+print(summary_all)median(perc.mito)RNA),
+# A tibble: 2 × 5
+  condition n_cells median_umis median_genes median_mito
+  <chr>       <int>       <dbl>        <dbl>       <dbl>
+1 PIPseq         22       8254.        4692.       0.275
+2 SORTseq       384      18095         5777        4.18 
+
+# Plot UMIs
+svg("~/LABMEMBERS/TOBA/QC_UMIs_comparison.svg", width=7, height=6)
+ggplot(qc_data_all, aes(x=condition, y=nCount_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=1, alpha=0.5) +
+  scale_y_log10() +
+  labs(title="Total UMIs per Cell", x="Technology", y="UMIs (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# Plot genes
+svg("~/LABMEMBERS/TOBA/QC_genes_comparison.svg", width=7, height=6)
+ggplot(qc_data_all, aes(x=condition, y=nFeature_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=1, alpha=0.5) +
+  scale_y_log10() +
+  labs(title="Genes Detected per Cell", x="Technology", y="Genes (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# Plot mito
+svg("~/LABMEMBERS/TOBA/QC_mito_comparison.svg", width=7, height=6)
+ggplot(qc_data_all, aes(x=condition, y=perc.mito, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=1, alpha=0.5) +
+  labs(title="% Mitochondrial UMIs per Cell", x="Technology", y="% Mitochondrial") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+cat("SVGs saved in ~/LABMEMBERS/TOBA/\n")
+
+r
+
+# Save PIPseq Seurat object
+saveRDS(seurat_obj, "~/LABMEMBERS/TOBA/seuratobject_PIPseq_300cells.rds")
+cat("Saved!\n")
+
+qc_data_combined <- rbind(qc_data_SCD, qc_data_PIPseq)
+
+# Summary stats
+summary_stats <- qc_data_combined %>%
+  group_by(condition) %>%
+  summarise(
+    n_cells = n(),
+    median_umis = median(nCount_RNA),
+    mean_umis = mean(nCount_RNA),
+    median_genes = median(nFeature_RNA),
+    mean_genes = mean(nFeature_RNA),
+    median_mito = median(perc.mito),
+    mean_mito = mean(perc.mito)
+  )
+print(summary_stats)
+
+# A tibble: 2 × 8
+  condition n_cells median_umis mean_umis median_genes mean_genes median_mito
+  <chr>       <int>       <dbl>     <dbl>        <dbl>      <dbl>       <dbl>
+1 PIPseq         22       8254.     6669.        4692.      3737        0.275
+2 SORTseq       384      18095     18591.        5777       5082.       4.18 
+# ℹ 1 more variable: mean_mito <dbl>
+> 
+
+# 1. Histogram UMIs
+svg("~/LABMEMBERS/TOBA/hist_UMIs.svg", width=9, height=5)
+ggplot(qc_data_combined, aes(x=nCount_RNA, fill=condition)) +
+  geom_histogram(binwidth=1000, color="black", alpha=0.7) +
+  facet_wrap(~condition, scales="free") +
+  labs(title="Total UMIs per Cell", x="Total UMIs", y="Frequency") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# 2. Histogram genes
+svg("~/LABMEMBERS/TOBA/hist_genes.svg", width=9, height=5)
+ggplot(qc_data_combined, aes(x=nFeature_RNA, fill=condition)) +
+  geom_histogram(binwidth=100, color="black", alpha=0.7) +
+  facet_wrap(~condition, scales="free") +
+  labs(title="Genes Detected per Cell", x="Number of Genes", y="Frequency") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# 3. Histogram mito
+svg("~/LABMEMBERS/TOBA/hist_mito.svg", width=9, height=5)
+ggplot(qc_data_combined, aes(x=perc.mito, fill=condition)) +
+  geom_histogram(binwidth=1, color="black", alpha=0.7) +
+  facet_wrap(~condition, scales="free") +
+  labs(title="% Mitochondrial Genes per Cell", x="% Mitochondrial", y="Frequency") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# 4. Scatter UMIs vs mito
+svg("~/LABMEMBERS/TOBA/scatter_UMIs_mito.svg", width=8, height=6)
+ggplot(qc_data_combined, aes(x=perc.mito, y=nCount_RNA, color=condition)) +
+  geom_point(alpha=0.6) +
+  scale_y_log10() +
+  labs(title="Total UMIs vs. % Mitochondrial Genes",
+       x="% Mitochondrial Genes", y="Total UMIs (log scale)") +
+  theme_minimal()
+dev.off()
+
+# 5. Violin UMIs
+svg("~/LABMEMBERS/TOBA/violin_UMIs.svg", width=7, height=6)
+ggplot(qc_data_combined, aes(x=condition, y=nCount_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=0.8, alpha=0.4) +
+  scale_y_log10() +
+  labs(title="Total UMIs per Cell by Technology",
+       x="Technology", y="Total UMIs (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# 6. Violin mito
+svg("~/LABMEMBERS/TOBA/violin_mito.svg", width=7, height=6)
+ggplot(qc_data_combined, aes(x=condition, y=perc.mito, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=0.8, alpha=0.4) +
+  labs(title="% Mitochondrial UMIs per Cell by Technology",
+       x="Technology", y="% Mitochondrial UMIs") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# 7. Violin genes
+svg("~/LABMEMBERS/TOBA/violin_genes.svg", width=7, height=6)
+ggplot(qc_data_combined, aes(x=condition, y=nFeature_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=0.8, alpha=0.4) +
+  scale_y_log10() +
+  labs(title="Genes Detected per Cell by Technology",
+       x="Technology", y="Genes per Cell (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+cat("All SVGs saved in ~/LABMEMBERS/TOBA/\n")
+
+# Save summary stats as CSV
+write.csv(summary_stats, 
+          "~/LABMEMBERS/TOBA/QC_summary_stats.csv", 
+          row.names=FALSE)
+
+# Also save the full combined QC data
+write.csv(qc_data_combined,
+          "~/LABMEMBERS/TOBA/QC_data_combined.csv",
+          row.names=TRUE)
+
+cat("Files saved:\n")
+cat("- ~/LABMEMBERS/TOBA/QC_summary_stats.csv\n")
+cat("- ~/LABMEMBERS/TOBA/QC_data_combined.csv\n")
+
+
+# From your local terminal (not the server)
+scp lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/QC_summary_stats.csv ./
+scp lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/QC_data_combined.csv ./
+
+scp lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/*.csv ./
+scp lopez_cascales@BM-581122AEE16D:~/LABMEMBERS/TOBA/*.svg ./
+
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Prepare summary stats for plotting
+summary_long <- summary_stats %>%
+  select(condition, n_cells, median_umis, median_genes, median_mito) %>%
+  pivot_longer(cols = -condition, names_to = "metric", values_to = "value") %>%
+  mutate(metric = recode(metric,
+    "n_cells" = "Number of Cells",
+    "median_umis" = "Median UMIs per Cell",
+    "median_genes" = "Median Genes per Cell",
+    "median_mito" = "Median % Mitochondrial"
+  ))
+
+# Bar plot of summary statistics
+svg("~/LABMEMBERS/TOBA/summary_stats_barplot.svg", width=10, height=7)
+ggplot(summary_long, aes(x=condition, y=value, fill=condition)) +
+  geom_bar(stat="identity", color="black", alpha=0.8) +
+  geom_text(aes(label=round(value, 1)), vjust=-0.5, size=3.5) +
+  facet_wrap(~metric, scales="free_y", ncol=2) +
+  labs(title="QC Metrics Summary: PIPseq vs SORTseq",
+       x="Technology", y="Value") +
+  theme_minimal() +
+  theme(legend.position="none",
+        strip.text = element_text(face="bold"))
+dev.off()
+
+cat("Saved: ~/LABMEMBERS/TOBA/summary_stats_barplot.svg\n")
+
+
+MIN_GENES <- 500
+MAX_GENES <- 10000
+MAX_MITO <- 20
+
+# SORTseq viable cells
+SO_U2OS_SCD_filtered <- subset(SO_U2OS_SCD,
+  subset = nFeature_RNA > MIN_GENES &
+           nFeature_RNA < MAX_GENES &
+           perc.mito < MAX_MITO
+)
+
+# PIPseq viable cells
+seurat_obj_filtered <- subset(seurat_obj,
+  subset = nFeature_RNA > MIN_GENES &
+           nFeature_RNA < MAX_GENES &
+           percent.mt < MAX_MITO
+)
+
+# Cell counts
+cat("=== Cell counts ===\n")
+cat("SORTseq - total cells:", ncol(SO_U2OS_SCD), "\n")
+cat("SORTseq - viable cells (after QC):", ncol(SO_U2OS_SCD_filtered), "\n")
+cat("SORTseq - % viable:", round(ncol(SO_U2OS_SCD_filtered)/ncol(SO_U2OS_SCD)*100, 1), "%\n\n")
+cat("PIPseq - total cells:", ncol(seurat_obj), "\n")
+cat("PIPseq - viable cells (after QC):", ncol(seurat_obj_filtered), "\n")
+cat("PIPseq - % viable:", round(ncol(seurat_obj_filtered)/ncol(seurat_obj)*100, 1), "%\n")
+
+
+# Cell counts
+cat("=== Cell counts ===\n")
+cat("SORTseq - total cells:", ncol(SO_U2OS_SCD), "\n")
+cat("SORTseq - viable cells (after QC):", ncol(SO_U2OS_SCD_filtered), "\n")
+cat("SORTseq - % viable:", round(ncol(SO_U2OS_SCD_filtered)/ncol(SO_U2OS_SCD)*100, 1), "%\n\n")
+cat("PIPseq - total cells:", ncol(seurat_obj), "\n")
+cat("PIPseq - % viable:", round(ncol(seurat_obj_filtered)/ncol(seurat_obj)*100, 1), "%\n")
+=== Cell counts ===
+SORTseq - total cells: 384 
+SORTseq - viable cells (after QC): 320 
+SORTseq - % viable: 83.3 %
+
+PIPseq - total cells: 22 
+PIPseq - viable cells (after QC): 22 
+PIPseq - % viable: 100 %
+
+
+data_raw <- Read10X(
+  data.dir = "/home/lopez_cascales/LABMEMBERS/TOBA/output/Pipseq_300_Solo.out/Gene/filtered/"
+)
+
+# Create Seurat with minimal filtering
+seurat_obj_raw <- CreateSeuratObject(
+  counts = data_raw,
+  project = "PIPseq_300",
+  min.cells = 1,
+  min.features = 1
+)
+
+seurat_obj_raw[["percent.mt"]] <- PercentageFeatureSet(seurat_obj_raw, pattern = "^MT-")
+
+cat("PIPseq - total cells (unfiltered):", ncol(seurat_obj_raw), "\n")
+
+# Apply QC filter
+seurat_obj_filtered <- subset(seurat_obj_raw,
+  subset = nFeature_RNA > 500 &
+           nFeature_RNA < 10000 &
+           percent.mt < 20
+)
+
+cat("PIPseq - viable cells (after QC):", ncol(seurat_obj_filtered), "\n")
+cat("PIPseq - % viable:", round(ncol(seurat_obj_filtered)/ncol(seurat_obj_raw)*100, 1), "%\n")
+
+PIPseq - total cells (unfiltered): 285 
+PIPseq - viable cells (after QC): 22 
+PIPseq - % viable: 7.7 %
+> 
+
+
+# Cell counts summary
+cell_counts <- data.frame(
+  condition = c("SORTseq", "SORTseq", "PIPseq", "PIPseq"),
+  status = c("Total", "Viable", "Total", "Viable"),
+  n_cells = c(
+    ncol(SO_U2OS_SCD),
+    ncol(SO_U2OS_SCD_filtered),
+    ncol(seurat_obj_raw),
+    ncol(seurat_obj_filtered)
+  )
+) %>%
+  mutate(pct = round(n_cells / c(384, 384, ncol(seurat_obj_raw), ncol(seurat_obj_raw)) * 100, 1))
+
+print(cell_counts)
+
+# 1. Bar plot: total vs viable cells
+svg("~/LABMEMBERS/TOBA/cell_counts_barplot.svg", width=8, height=6)
+ggplot(cell_counts, aes(x=condition, y=n_cells, fill=status)) +
+  geom_bar(stat="identity", position="dodge", color="black", alpha=0.8) +
+  geom_text(aes(label=paste0(n_cells, "\n(", pct, "%)")), 
+            position=position_dodge(width=0.9), vjust=-0.3, size=3.5) +
+  labs(title="Total vs Viable Cells by Technology",
+       x="Technology", y="Number of Cells",
+       fill="Status") +
+  theme_minimal() +
+  scale_fill_manual(values=c("Total"="steelblue", "Viable"="darkorange"))
+dev.off()
+
+# 2. QC metrics combined with viable/non-viable labels
+qc_data_SCD_raw <- SO_U2OS_SCD@meta.data[, c("nCount_RNA", "nFeature_RNA", "perc.mito")]
+qc_data_SCD_raw$condition <- "SORTseq"
+qc_data_SCD_raw$viable <- qc_data_SCD_raw$nFeature_RNA > 500 & 
+                           qc_data_SCD_raw$nFeature_RNA < 10000 & 
+                           qc_data_SCD_raw$perc.mito < 35
+
+qc_data_PIP_raw <- seurat_obj_raw@meta.data[, c("nCount_RNA", "nFeature_RNA", "percent.mt")]
+colnames(qc_data_PIP_raw)[3] <- "perc.mito"
+qc_data_PIP_raw$condition <- "PIPseq"
+qc_data_PIP_raw$viable <- qc_data_PIP_raw$nFeature_RNA > 500 & 
+                           qc_data_PIP_raw$nFeature_RNA < 10000 & 
+                           qc_data_PIP_raw$perc.mito < 35
+
+qc_all_raw <- rbind(qc_data_SCD_raw, qc_data_PIP_raw)
+
+qc_all_raw <- rbind(qc_data_SCD_raw, qc_data_PIP_raw)< 35 10000 & ature_RNA", "percent.mt")]
+  condition status n_cells   pct
+1   SORTseq  Total     384 100.0
+2   SORTseq Viable     320  83.3
+3    PIPseq  Total     285 100.0
+4    PIPseq Viable      22   7.7
+
+
+##################################################################
+
+svg("~/LABMEMBERS/TOBA/cell_counts_barplot.svg", width=8, height=6)
+ggplot(cell_counts, aes(x=condition, y=n_cells, fill=status)) +
+  geom_bar(stat="identity", position="dodge", color="black", alpha=0.8) +
+  geom_text(aes(label=paste0(n_cells, "\n(", pct, "%)")), 
+            position=position_dodge(width=0.9), vjust=-0.3, size=3.5) +
+  labs(title="Total vs Viable Cells by Technology",
+       x="Technology", y="Number of Cells",
+       fill="Status") +
+  theme_minimal() +
+  scale_fill_manual(values=c("Total"="steelblue", "Viable"="darkorange"))
+dev.off()
+
+# 2. QC metrics combined with viable/non-viable labels
+qc_data_SCD_raw <- SO_U2OS_SCD@meta.data[, c("nCount_RNA", "nFeature_RNA", "perc.mito")]
+qc_data_SCD_raw$condition <- "SORTseq"
+qc_data_SCD_raw$viable <- qc_data_SCD_raw$nFeature_RNA > 500 & 
+                           qc_data_SCD_raw$nFeature_RNA < 10000 & 
+                           qc_data_SCD_raw$perc.mito < 20
+
+qc_data_PIP_raw <- seurat_obj_raw@meta.data[, c("nCount_RNA", "nFeature_RNA", "percent.mt")]
+colnames(qc_data_PIP_raw)[3] <- "perc.mito"
+qc_data_PIP_raw$condition <- "PIPseq"
+qc_data_PIP_raw$viable <- qc_data_PIP_raw$nFeature_RNA > 500 & 
+                           qc_data_PIP_raw$nFeature_RNA < 10000 & 
+                           qc_data_PIP_raw$perc.mito < 20
+
+qc_all_raw <- rbind(qc_data_SCD_raw, qc_data_PIP_raw)
+
+# 3. Scatter: genes vs UMIs colored by viable
+svg("~/LABMEMBERS/TOBA/scatter_genes_umis_viable.svg", width=10, height=5)
+ggplot(qc_all_raw, aes(x=nCount_RNA, y=nFeature_RNA, color=viable)) +
+  geom_point(alpha=0.7, size=1.5) +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~condition, scales="free") +
+  scale_color_manual(values=c("TRUE"="darkorange", "FALSE"="grey60"),
+                     labels=c("TRUE"="Viable", "FALSE"="Excluded")) +
+  labs(title="Genes vs UMIs per Cell",
+       x="UMIs (log scale)", y="Genes (log scale)",
+       color="QC Status") +
+  theme_minimal()
+dev.off()
+
+# 4. Scatter: mito vs UMIs colored by viable
+svg("~/LABMEMBERS/TOBA/scatter_mito_umis_viable.svg", width=10, height=5)
+ggplot(qc_all_raw, aes(x=perc.mito, y=nCount_RNA, color=viable)) +
+  geom_point(alpha=0.7, size=1.5) +
+  scale_y_log10() +
+  facet_wrap(~condition, scales="free") +
+  scale_color_manual(values=c("TRUE"="darkorange", "FALSE"="grey60"),
+                     labels=c("TRUE"="Viable", "FALSE"="Excluded")) +
+  geom_vline(xintercept=20, linetype="dashed", color="red") +
+  labs(title="% Mitochondrial vs UMIs per Cell",
+       x="% Mitochondrial", y="UMIs (log scale)",
+       color="QC Status") +
+  theme_minimal()
+dev.off()
+
+# 5. Violin genes - viable only
+qc_viable <- qc_all_raw %>% filter(viable == TRUE)
+
+svg("~/LABMEMBERS/TOBA/violin_genes_viable.svg", width=7, height=6)
+ggplot(qc_viable, aes(x=condition, y=nFeature_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=1, alpha=0.5) +
+  scale_y_log10() +
+  labs(title="Genes per Cell - Viable Cells Only",
+       x="Technology", y="Genes per Cell (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+# 6. Violin UMIs - viable only
+svg("~/LABMEMBERS/TOBA/violin_umis_viable.svg", width=7, height=6)
+ggplot(qc_viable, aes(x=condition, y=nCount_RNA, fill=condition)) +
+  geom_violin(trim=FALSE) +
+  geom_jitter(width=0.1, size=1, alpha=0.5) +
+  scale_y_log10() +
+  labs(title="UMIs per Cell - Viable Cells Only",
+       x="Technology", y="UMIs per Cell (log scale)") +
+  theme_minimal() +
+  theme(legend.position="none")
+dev.off()
+
+cat("All SVGs saved in ~/LABMEMBERS/TOBA/\n")
+
+
+# Summary statistics for viable cells only
+summary_viable <- qc_viable %>%
+  group_by(condition) %>%
+  summarise(
+    n_cells = n(),
+    median_umis = median(nCount_RNA),
+    mean_umis = mean(nCount_RNA),
+    median_genes = median(nFeature_RNA),
+    mean_genes = mean(nFeature_RNA),
+    median_mito = median(perc.mito),
+    mean_mito = mean(perc.mito)
+  )
+
+print(summary_viable)
+
+  condition n_cells median_umis mean_umis median_genes mean_genes median_mito
+  <chr>       <int>       <dbl>     <dbl>        <dbl>      <dbl>       <dbl>
+1 PIPseq         22       8461      6874.        4888.      3926.       0.268
+2 SORTseq       320      19594.    20977.        6078       5900.       3.72 
+
+
+# Prepare for plotting
+summary_long <- summary_viable %>%
+  select(condition, n_cells, median_umis, median_genes, median_mito) %>%
+  pivot_longer(cols=-condition, names_to="metric", values_to="value") %>%
+  mutate(metric = recode(metric,
+    "n_cells"      = "Number of Viable Cells",
+    "median_umis"  = "Median UMIs per Cell",
+    "median_genes" = "Median Genes per Cell",
+    "median_mito"  = "Median % Mitochondrial"
+  ))
+
+svg("~/LABMEMBERS/TOBA/summary_stats_viable_barplot.svg", width=10, height=7)
+ggplot(summary_long, aes(x=condition, y=value, fill=condition)) +
+  geom_bar(stat="identity", color="black", alpha=0.8) +
+  geom_text(aes(label=round(value, 1)), vjust=-0.5, size=4, fontface="bold") +
+  facet_wrap(~metric, scales="free_y", ncol=2) +
+  labs(title="QC Metrics - Viable Cells: PIPseq vs SORTseq",
+       x="Technology", y="Value") +
+  theme_minimal() +
+  theme(legend.position="none",
+        strip.text=element_text(face="bold", size=11))
+dev.off()
+
+cat("Saved: ~/LABMEMBERS/TOBA/summary_stats_viable_barplot.svg\n")
+

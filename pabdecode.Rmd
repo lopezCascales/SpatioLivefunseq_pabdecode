@@ -1,0 +1,199 @@
+---
+title: "pabdecode: clasificación de identidad por barcode fotoactivable"
+output: rmarkdown::html_vignette
+author script: Maria Teresa Lopez Cascales (Chien lab 2026)
+vignette: >
+  %\VignetteIndexEntry{pabdecode}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+## The problem
+
+In a "barnyard" experiment involving two species with photo-activatable barcodes
+(PAB), each cell should carry a unique marker: PAB1 marks species
+1, PAB2 marks species 2. The aim of this package is to assign, to each
+sequenced cell, a robust final identity: is it species 1, species 2,
+a true duplicate, or indeterminate?
+
+Every methodological decision in this package was made after testing
+alternatives that failed in ways not immediately apparent — these are
+explicitly documented in each function because they are as instructive as
+
+
+## 1. Genomic species loading and assignment
+
+```{r}
+library(pabdecode)
+library(Seurat)
+
+mat <- read_starsolo_matrix("Solo.out/Gene/filtered/")
+seu <- CreateSeuratObject(mat, min.cells = 3, min.features = 100)
+
+seu <- assign_genomic_species(seu, purity_threshold = 0.85)
+seu <- add_mitochondrial_pct(seu)
+```
+
+**Why 0.85 and not some other threshold:** it is the same threshold used in the
+reference literature for barnyard experiments on this platform —
+methodological backing rather than an arbitrary cut-off.
+
+**Golden rule:** `species`/`genomic_status` are used *only* to calibrate and
+validate PAB thresholds later on — never to directly determine
+the final identity. Mixing these two uses would be circular.
+
+
+## 2. PAB counting and deduplication by UMI
+
+```{r}
+counts <- process_pab_counts(
+  cell_barcodes = gsub("_", "", colnames(seu)),
+  pab_file = "CB_UMI_PAB.tsv.gz",
+  pab_tag1 = "TGGTGAACCTGG", pab_tag2 = "GATCGTAATACC"
+)
+```
+
+A short UMI (e.g. 3 bp) has only a limited number of possible codes
+(4³ = 64). If a cell contains more actual molecules than there are codes
+available, many different molecules will share the same code purely
+by chance — not because they are PCR copies. This is known as **UMI saturation**
+UMI**, and when it occurs, the deduplicated count is no longer reliable.
+
+```{r}
+sat <- check_umi_saturation(counts)
+sat$summary
+```
+
+If a tag shows predominantly high saturation (high `pct_..._above_threshold`),
+it is **not** advisable to normalise it using deduplicated molecules — using raw
+read data is more justifiable in this range. `run_pab_pipeline()` automates
+this decision on a tag-by-tag basis; for manual control, pass the appropriate argument to
+`normalize_pab()`.
+
+## 3. Normalisation: what NOT to do, and why
+
+Three alternatives were tested and ruled out:
+
+- **CLR (*centre-log-ratio*) with 2 tags**: mathematically degenerate —
+  it forces an exact correlation r = -1 between the two tags, making it impossible
+  to detect genuine co-positivity.
+- **Fraction `PAB1/(PAB1+PAB2)`**: the same problem, albeit less severe (correlation
+  r ≈ -0.86).
+- **Normalising by `nCount_RNA`**: introduces bias if the RNA content
+  correlates with the species (verified: drop in Youden’s J to ~0.1–0.24).
+
+The method adopted is `log1p()` for each tag separately, without any
+shared denominator:
+
+```{r}
+counts <- filter_min_depth(counts, percentile = 5)
+counts <- normalize_pab(counts, pab1_source = "reads", pab2_source = "umis")
+check_no_forced_anticorrelation(counts)  # debe dar warning solo si algo esta mal
+```
+
+## 4. Calibration of thresholds using Youden’s J
+
+```{r}
+counts$species <- seu$species[match(counts$barcode, gsub("_", "", colnames(seu)))]
+
+cal <- calibrate_pab_thresholds_both(
+  counts, reference_col = "species",
+  pab1_positive_class = "species1", pab2_positive_class = "species2"
+)
+cal$summary_table
+```
+
+Youden’s J statistic (sensitivity + specificity − 1) is automatically maximised
+across a range of candidate thresholds, calibrated against
+the genomic species — an external, non-circular reference. It is reproducible,
+unlike inspecting density curves by eye.
+
+## 5. Classification and subclassification of duplicates
+
+```{r}
+counts <- classify_pab_status(counts, cal$pab1$threshold, cal$pab2$threshold,
+                               pab1_label = "species1_only", pab2_label = "species2_only")
+
+check_double_positive_plausibility(counts)  # comparar observado vs. esperado bajo independencia
+
+counts$pct_species1 <- seu$pct_species1[match(counts$barcode, gsub("_", "", colnames(seu)))]
+counts$double_subtype <- subclassify_doublets(counts)
+```
+
+The co-positivity of two tags does not always imply an actual duplicate. Genomic
+purity is verified: intermediate mix (15–85%) = duplicate
+confirmed by two lines of evidence; pure genomic identity despite
+co-positivity = environmental contamination of the tag with the poorer
+signal-to-noise ratio; it is reassigned to its true genomic identity.
+
+## 6. Directionality in cells without confirmed labelling
+
+```{r}
+elev <- compute_directional_elevation(
+  counts, reference_col = "species",
+  pab1_background_class = "species2", pab2_background_class = "species1"
+)
+```
+
+**Error documented and corrected during development:** the first version
+compared the raw ratio `PAB1/(PAB1+PAB2)`, which turned out to be biased because a
+tag with higher overall abundance dominates the ratio even in the absence of a real signal. The
+correction compares each tag against **its own reference background**
+(median ± MAD), rather than directly against the other tag.
+
+## 7.Complete pipeline in a single call
+
+For the standard workflow, `run_pab_pipeline()` automatically chains together all the
+previous steps:
+
+```{r}
+result <- run_pab_pipeline(
+  seu, pab_file = "CB_UMI_PAB.tsv.gz",
+  pab1_tag = "TGGTGAACCTGG", pab2_tag = "GATCGTAATACC",
+  pab1_positive_species = "species1", pab2_positive_species = "species2",
+  pab1_label = "HeLa", pab2_label = "MYCAP"
+)
+
+seu$final_identity <- result$final_status
+table(seu$final_identity)
+```
+
+## Summary of key decisions (for citation in the methods section)
+
+| Decision | Alternatives ruled out | Why |
+|---|---|---|
+| log1p normalisation per tag, without a shared denominator | CLR, fraction, division by nCount_RNA | All three alternatives introduced empirically verified bias |
+| 85% threshold for genomic purity | Own arbitrary threshold | Same value used in the platform’s reference literature |
+| Youden J to calibrate threshold | Fixed threshold, visual inspection | Reproducible, maximises sensitivity and specificity jointly |
+| Normalisation source per tag based on UMI saturation | Same treatment for both tags | Saturation diagnosis revealed genuine asymmetries in test data |
+| Subclassification of duplets by genomic purity | Treat all co-positivity as duplets | Co-positivity may be environmental contamination, not a multiplet |
+| Corrected directionality (self-background) | Raw ratio PAB1/(PAB1+PAB2) | The raw ratio is biased if a tag has higher overall abundance |
+
+#########################################################################################################################
+**MAD = Median Absolute Deviation. 
+It is a measure of dispersion, like the standard deviation, but robust to outliers.
+
+How it is calculated:
+MAD=mediana(∣xi​−mediana(x)∣)
+
+In other words: for each value, you calculate how far it deviates from the median of the series, 
+  and then you take the median of those distances. It is usually multiplied by a constant (1.4826) to
+  make it comparable to the standard deviation under a normal distribution, but many bioinformatics 
+  implementations (and I suspect yours does too) use the unscaled version.
+
+Why it’s used here instead of standard deviation: standard deviation is greatly inflated by outliers
+  and in scRNA-seq with barnyard/PAB, you’ve got outliers everywhere (duplicates, ambient RNA, low-quality cells). 
+  A couple of cells with an extremely rare PAB signal can double the standard deviation of the entire population
+  and render your ‘significant elevation’ threshold useless. The median and MAD remain virtually unchanged even if 
+    you include a handful of extreme values — which is why `compute_directional_elevation()` uses ‘MAD units’ 
+    rather than ‘standard deviation units’: it measures how many MAD units above or below the background a 
+    tag’s signal is for a given cell, so that a couple of outliers do not distort the decision threshold
+      for the remaining 500+ cells.
+
+A specific example using your data: if the PAB2 background in cells that should be pure PAB1 has a median of 
+  3 readings and a MAD of 1.5, a cell with 20 PAB2 readings is at (20–3)/ 1.5 ≈ 11.3 MAD above the background
+  well above the direction_threshold = 1.0 we saw earlier, so it would be considered a genuine signal, not background noise.

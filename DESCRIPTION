@@ -1,0 +1,37 @@
+Package: pabdecode
+Type: Package
+Title: Classify Photoactivatable Dual-Barcode Identity in Barnyard scRNA-seq
+Version: 0.1.0
+Authors@R: person("Maria Teresa", "Lopez Cascales",
+    email = "lopezcascalesmariateresa@gmail.com", role = c("aut", "cre"))
+Description: Tools to assign per-cell identity from photoactivatable barcode
+    (PAB) reads in a two-species barnyard PIPseq experiment. Implements
+    UMI-based molecule deduplication with automatic saturation diagnostics,
+    per-tag log1p normalization (avoiding the mathematical degeneracy of
+    center-log-ratio transforms with two-tag panels), non-circular threshold
+    calibration against genomic species identity via the Youden J statistic,
+    doublet subclassification by genomic purity, and directionality recovery
+    for low-confidence calls using per-tag background-standardized elevation.
+    Designed for PIPseq v3/v4 chemistry (conventional short UMI); not
+    intended for PIPseq V chemistry (Intrinsic Molecular Identifiers).
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1.0)
+Imports:
+    dplyr (>= 1.1.0),
+    tidyr,
+    tibble,
+    ggplot2,
+    SeuratObject,
+    Matrix,
+    rlang
+Suggests:
+    Seurat,
+    patchwork,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
